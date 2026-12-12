@@ -10,8 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.revilodev.aura.CodexMod;
 import net.revilodev.aura.attributes.CodexAttributes;
@@ -25,7 +23,6 @@ import net.revilodev.aura.skills.logic.SkillLogic;
 
 import java.util.Locale;
 
-@OnlyIn(Dist.CLIENT)
 // skill details panel
 public final class SkillDetailsPanel extends AbstractWidget {
     private static final float SMALL_TEXT_SCALE = 0.62F;

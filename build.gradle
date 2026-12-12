@@ -68,11 +68,12 @@ configurations {
 }
 
 dependencies {
-    def levelUpJar = fileTree(dir: "runs/client/mods", include: ["levelup-*.jar"])
-    if (!levelUpJar.isEmpty()) {
-        compileOnly files(levelUpJar)
-        localRuntime files(levelUpJar)
+    def levelUpJar = file("runs/client/mods/levelup-${minecraft_version}-neo-6.0.jar")
+    if (!levelUpJar.isFile()) {
+        throw new GradleException("Missing LevelUP ${minecraft_version}-neo-6.0: ${levelUpJar}")
     }
+    compileOnly files(levelUpJar)
+    localRuntime files(levelUpJar)
 }
 
 // Replace properties inside neoforge.mods.toml with gradle.properties values

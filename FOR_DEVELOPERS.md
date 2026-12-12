@@ -102,6 +102,6 @@ the first option under **Settings > Features** and defaults to `false`.
 `showSoulbar` is the next feature option and only controls the HUD; soul mode
 gameplay remains active when it is disabled.
 
-The LevelUP integration may also read the external files
-`config/levelup-client.toml` and `config/levelup-common.toml`; those files are
-owned by LevelUP, not Aura.
+The local NeoForge development runtime requires
+`runs/client/mods/levelup-26.3-neo-6.0.jar`. Gradle fails fast when that exact
+26.3 LevelUP jar is missing or replaced by another version.

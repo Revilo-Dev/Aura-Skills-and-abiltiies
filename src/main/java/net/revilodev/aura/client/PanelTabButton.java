@@ -5,11 +5,8 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.revilodev.aura.CodexMod;
 
-@OnlyIn(Dist.CLIENT)
 // panel tab button
 public final class PanelTabButton extends AbstractButton {
     private static final Identifier TAB =

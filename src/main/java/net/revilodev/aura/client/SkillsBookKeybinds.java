@@ -3,21 +3,16 @@ package net.revilodev.aura.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.revilodev.aura.client.screen.StandaloneSkillsBookScreen;
-import net.revilodev.aura.CodexMod;
+import net.revilodev.aura.client.abilities.AbilityKeybinds;
 
-@OnlyIn(Dist.CLIENT)
 // skills book keybinds
 public final class SkillsBookKeybinds {
-    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
-            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "keybinds"));
+    private static final KeyMapping.Category CATEGORY = AbilityKeybinds.category();
     private static final KeyMapping OPEN_BOOK = new KeyMapping(
             "key.aura.open_book",
             InputConstants.KEY_RBRACKET,

@@ -9,8 +9,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -35,7 +33,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-@OnlyIn(Dist.CLIENT)
 // ability keybinds
 public final class AbilityKeybinds {
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
@@ -48,6 +45,10 @@ public final class AbilityKeybinds {
     private static boolean altSelectionChanged = false;
 
     private AbilityKeybinds() {}
+
+    public static KeyMapping.Category category() {
+        return CATEGORY;
+    }
 
     public static void register(IEventBus modBus) {
         if (KEYS.isEmpty()) createMappings();
