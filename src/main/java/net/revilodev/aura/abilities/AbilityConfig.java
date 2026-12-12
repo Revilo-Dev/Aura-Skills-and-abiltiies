@@ -12,6 +12,8 @@ public final class AbilityConfig {
     private static final ModConfigSpec.IntValue POINT_INTERVAL_LEVELS;
     private static final ModConfigSpec.BooleanValue ENABLE_ABILITIES;
     private static final ModConfigSpec.BooleanValue ENABLE_ABILITY_XP_CONSUMPTION;
+    private static final ModConfigSpec.BooleanValue ENABLE_SOULBAR;
+    private static final ModConfigSpec.BooleanValue SHOW_SOULBAR;
     private static final ModConfigSpec.BooleanValue ENABLE_ULTIMATE_ABILITIES;
     private static final ModConfigSpec.DoubleValue COOLDOWN_MULTIPLIER;
     private static final ModConfigSpec.DoubleValue PRIMARY_SCALING_MULTIPLIER;
@@ -44,6 +46,8 @@ public final class AbilityConfig {
         builder.push("general");
         ENABLE_ABILITIES = builder.define("enableAbilities", true);
         ENABLE_ABILITY_XP_CONSUMPTION = builder.define("enableAbilityXpConsumption", true);
+        ENABLE_SOULBAR = builder.define("enableSoulbar", false);
+        SHOW_SOULBAR = builder.define("showSoulbar", true);
         ENABLE_ULTIMATE_ABILITIES = builder.define("enableUltimateAbilities", true);
         COOLDOWN_MULTIPLIER = builder.defineInRange("cooldownMultiplier", 1.0D, 0.1D, 5.0D);
         PRIMARY_SCALING_MULTIPLIER = builder.defineInRange("primaryScalingMultiplier", 1.0D, 0.0D, 5.0D);
@@ -118,6 +122,25 @@ public final class AbilityConfig {
 
     public static boolean abilityXpConsumptionEnabled() {
         return configLoaded && ENABLE_ABILITY_XP_CONSUMPTION.get();
+    }
+
+    public static boolean soulbarEnabled() {
+        return configLoaded && SPEC.isLoaded() && ENABLE_SOULBAR.get();
+    }
+
+    public static void setSoulbarEnabled(boolean enabled) {
+        ENABLE_SOULBAR.set(enabled);
+        SPEC.save();
+    }
+
+    public static boolean soulbarDisplayEnabled() {
+        if (!configLoaded) return true;
+        return SHOW_SOULBAR.get();
+    }
+
+    public static void setSoulbarDisplayEnabled(boolean enabled) {
+        SHOW_SOULBAR.set(enabled);
+        SPEC.save();
     }
 
     public static int abilityXpCost(int abilityRank) {

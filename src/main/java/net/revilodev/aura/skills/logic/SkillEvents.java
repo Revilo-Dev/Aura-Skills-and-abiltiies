@@ -3,13 +3,14 @@ package net.revilodev.aura.skills.logic;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -54,7 +55,7 @@ public final class SkillEvents {
     }
 
     private static void onKill(LivingDeathEvent event) {
-        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof Mob mob)) return;
         DamageSource src = event.getSource();
         if (!(src.getEntity() instanceof ServerPlayer sp)) return;
@@ -76,9 +77,7 @@ public final class SkillEvents {
 
     private static void onBlockDrops(BlockDropsEvent event) {
         if (!(event.getBreaker() instanceof ServerPlayer sp)) return;
-        String blockPath = event.getState().getBlockHolder().unwrapKey()
-                .map(key -> key.location().getPath())
-                .orElse("");
+        String blockPath = BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).getPath();
         if (!blockPath.contains("ore")) return;
         PlayerSkills skills = sp.getData(SkillsAttachments.PLAYER_SKILLS.get());
         int fortune = SkillLogic.effectiveLevel(sp, skills, SkillId.FORTUNE);
@@ -92,7 +91,7 @@ public final class SkillEvents {
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity().level().isClientSide()) return;
         float amt = event.getAmount();
 
         if (event.getSource().getEntity() instanceof ServerPlayer attacker && !attacker.isSpectator()) {
@@ -140,7 +139,7 @@ public final class SkillEvents {
     }
 
     private static void onFinalDamage(LivingDamageEvent.Post event) {
-        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof ServerPlayer sp)) return;
         if (sp.isSpectator()) return;
         Snap s = INCOMING.remove(sp.getUUID());
@@ -151,7 +150,7 @@ public final class SkillEvents {
     }
 
     private static void onKnockback(LivingKnockBackEvent event) {
-        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof ServerPlayer sp)) return;
         if (sp.isSpectator()) return;
         PlayerSkills data = sp.getData(SkillsAttachments.PLAYER_SKILLS.get());
@@ -179,7 +178,7 @@ public final class SkillEvents {
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer sp)) return;
-        if (sp.level().isClientSide) return;
+        if (sp.level().isClientSide()) return;
         if (sp.tickCount % 20 != 0) return;
         PlayerSkills skills = sp.getData(SkillsAttachments.PLAYER_SKILLS.get());
         SkillLogic.applyAllEffects(sp, skills);
@@ -229,7 +228,7 @@ public final class SkillEvents {
         if (!(attacker.level() instanceof ServerLevel level)) return;
 
         Vector3f color = new Vector3f(1.0F, 0.1F, 0.1F);
-        DustParticleOptions redDust = new DustParticleOptions(color, 1.0F);
+        DustParticleOptions redDust = new DustParticleOptions(0xFF1A1A, 1.0F);
 
         int count = 20;
         for (int i = 0; i < count; i++) {

@@ -2,6 +2,8 @@ package net.revilodev.aura.abilities.logic;
 
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -13,6 +15,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -64,11 +67,15 @@ public final class AbilityLogic {
         PlayerSkills skills = player.getData(SkillsAttachments.PLAYER_SKILLS.get());
         int effectiveRank = effectiveRank(player, abilities, id);
         int effectiveCoreRank = effectiveCoreRank(player, abilities, id);
-        if (!AbilityConfig.enabled(id) || AbilityConfig.affinityLocked(abilities, id) || effectiveCoreRank <= 0
-                || (!player.isCreative() && abilities.cooldownTicks(id) > 0)
-                || ((id == AbilityId.FORCE_AEGIS || id == AbilityId.WIND_LEAP) && abilities.activeTicks(id) > 0)) return false;
+        if (!AbilityConfig.enabled(id) || AbilityConfig.affinityLocked(abilities, id) || effectiveCoreRank <= 0) return false;
+        if (id == AbilityId.FORCE_AEGIS && abilities.activeTicks(id) > 0) {
+            abilities.setActiveTicks(id, 0);
+            player.removeEffect(MobEffects.SLOWNESS);
+            return true;
+        }
+        if ((!player.isCreative() && abilities.cooldownTicks(id) > 0)
+                || (id == AbilityId.WIND_LEAP && abilities.activeTicks(id) > 0)) return false;
         int xpCost = AbilityConfig.abilityXpCost(effectiveRank);
-        if (!player.isCreative() && AbilityConfig.abilityXpConsumptionEnabled() && availableExperience(player) < xpCost) return false;
 
         double abilityPower = CodexAttributes.abilityPower(player, id);
         AbilityUseEvent.Pre preEvent = new AbilityUseEvent.Pre(player, id, effectiveRank, skills, abilityPower);
@@ -76,8 +83,13 @@ public final class AbilityLogic {
 
         int coreRank = Math.max(1, effectiveCoreRank);
         boolean finalForm = isFinalForm(abilities, id);
+        int soulCost = AbilityScaling.soulCost(id, coreRank, preEvent.getAbilityPower());
+        if (!player.isCreative() && AbilityConfig.soulbarEnabled() && abilities.souls() < soulCost) return false;
+        if (!player.isCreative() && !AbilityConfig.soulbarEnabled() && AbilityConfig.abilityXpConsumptionEnabled()
+                && availableExperience(player) < xpCost) return false;
         if (!execute(player, id, coreRank, preEvent.getAbilityPower(), finalForm)) return false;
-        if (!player.isCreative() && AbilityConfig.abilityXpConsumptionEnabled()) player.giveExperiencePoints(-xpCost);
+        if (!player.isCreative() && AbilityConfig.soulbarEnabled()) abilities.consumeSouls(soulCost);
+        else if (!player.isCreative() && AbilityConfig.abilityXpConsumptionEnabled()) player.giveExperiencePoints(-xpCost);
         if (player.isCreative()) abilities.setCooldown(id, 0);
         else if (id != AbilityId.FORCE_AEGIS && id != AbilityId.WIND_LEAP) abilities.setCooldown(id, AbilityScaling.cooldownTicks(id, coreRank, skills, player));
         if (player.gameMode.isSurvival() && AbilityConfig.switchCooldownsEnabled()) {
@@ -166,7 +178,7 @@ public final class AbilityLogic {
                 level.sendParticles(ModParticles.SOULFIRE.get(), player.getX(), player.getY() + 0.9D, player.getZ(), 20, 0.55D, 0.65D, 0.55D, 0.09D);
             }
         }
-        fx(player, ParticleTypes.HEART, SoundEvents.AMETHYST_BLOCK_CHIME);
+        fx(player, ParticleTypes.HEART, SoundEvents.TOTEM_USE);
         return true;
     }
 
@@ -187,7 +199,7 @@ public final class AbilityLogic {
         if (player.isOnFire()) player.clearFire();
         player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1200, 0, false, true, true));
         player.heal(Math.max(1.0F, AbilityScaling.damage(id, coreRank, abilityPower) * 0.35F));
-        fx(player, ParticleTypes.WAX_OFF, SoundEvents.GENERIC_DRINK);
+        fx(player, ParticleTypes.WAX_OFF, SoundEvents.GENERIC_DRINK.value());
         return true;
     }
 
@@ -224,7 +236,7 @@ public final class AbilityLogic {
         double forward = (0.50D + coreRank * 0.08D) * ap * boost;
         double upward = Mth.clamp(0.48D + direction.y * 0.48D, 0.28D, 0.90D) * ap * boost;
         player.setDeltaMovement(direction.x * forward, Math.max(player.getDeltaMovement().y, upward), direction.z * forward);
-        player.hurtMarked = true;
+        player.needsSync = true;
         fx(player, ParticleTypes.CLOUD, SoundEvents.BREEZE_WIND_CHARGE_BURST.value());
         if (finalForm) tempestBlast(player, coreRank, abilityPower);
         return true;
@@ -258,7 +270,7 @@ public final class AbilityLogic {
         double jumpVelocity = (0.42D + player.getJumpBoostPower()) * jumpMultiplier;
         Vec3 motion = player.getDeltaMovement();
         player.setDeltaMovement(motion.x, jumpVelocity, motion.z);
-        player.hurtMarked = true;
+        player.needsSync = true;
     }
 
     private static boolean windLunge(ServerPlayer player, AbilityId id, int coreRank, double abilityPower, boolean finalForm) {
@@ -269,7 +281,7 @@ public final class AbilityLogic {
                 : target.position().subtract(player.position()).multiply(1.0D, 0.0D, 1.0D).normalize();
         double boost = (finalForm ? 1.5D : 1.0D) * AbilityScaling.masteryPowerMultiplier(AbilityElement.WIND, coreRank);
         player.setDeltaMovement(toward.x * 1.12D * ap * boost, Math.max(player.getDeltaMovement().y, 0.26D * ap * boost), toward.z * 1.12D * ap * boost);
-        player.hurtMarked = true;
+        player.needsSync = true;
         if (target != null) {
             hurtWithAbility(player, target, AbilityElement.WIND, player.damageSources().playerAttack(player), AbilityScaling.damage(id, coreRank, abilityPower) * (finalForm ? 1.75F : 1.25F));
         }
@@ -408,7 +420,7 @@ public final class AbilityLogic {
         int duration = AbilityScaling.durationTicks(id, coreRank, abilityPower);
         for (LivingEntity target : targets) {
             hurtWithAbility(player, target, AbilityElement.ICE, player.damageSources().magic(), AbilityScaling.damage(id, coreRank, abilityPower));
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 3, false, true, true));
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, duration, 3, false, true, true));
             if (finalForm) target.addEffect(new MobEffectInstance(CodexMobEffects.PERMAFROST, 120, 0, false, true, true));
             if (player.level() instanceof ServerLevel level) {
                 level.sendParticles(ParticleTypes.ITEM_SNOWBALL, target.getX(), target.getY(), target.getZ(), 6, 0.15D, 0.7D, 0.15D, 0.01D);
@@ -455,7 +467,8 @@ public final class AbilityLogic {
 
     private static boolean aegis(ServerPlayer player, AbilityId id, int coreRank, double abilityPower, boolean finalForm) {
         player.getData(AbilitiesAttachments.PLAYER_ABILITIES.get()).setActiveTicks(id, AbilityScaling.aegisCharges(coreRank));
-        fx(player, ParticleTypes.TOTEM_OF_UNDYING, SoundEvents.SHIELD_BLOCK);
+        player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, false, true, true));
+        fx(player, ParticleTypes.TOTEM_OF_UNDYING, SoundEvents.SHIELD_BLOCK.value());
         return true;
     }
 
@@ -471,7 +484,7 @@ public final class AbilityLogic {
         LivingEntity target = nearby(player, AbilityScaling.radius(id, coreRank, abilityPower) + 1.5D).stream().filter(e -> inFront(player, e)).findFirst().orElse(null);
         if (target != null) {
             hurtWithAbility(player, target, id.element(), player.damageSources().playerAttack(player), AbilityScaling.damage(id, coreRank, abilityPower) * 1.4F);
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30 + coreRank * 8, 4, false, true, true));
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30 + coreRank * 8, 4, false, true, true));
             pullToward(target, player, 0.8D + coreRank * 0.06D);
         }
         fx(player, ParticleTypes.SWEEP_ATTACK, SoundEvents.MACE_SMASH_GROUND_HEAVY);
@@ -499,7 +512,7 @@ public final class AbilityLogic {
                 }
             }
             case ICE -> {
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 2, false, true, true));
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, duration, 2, false, true, true));
                 if (finalForm) target.addEffect(new MobEffectInstance(CodexMobEffects.PERMAFROST, 120, 0, false, true, true));
             }
             case LIGHTNING -> {
@@ -548,7 +561,7 @@ public final class AbilityLogic {
         if (horiz.lengthSqr() < 1.0E-5D) return;
         Vec3 impulse = horiz.normalize().scale(strength);
         target.push(impulse.x, 0.08D, impulse.z);
-        target.hurtMarked = true;
+        target.needsSync = true;
     }
 
     private static void pullEntityToward(LivingEntity anchor, net.minecraft.world.entity.Entity target, double strength) {
@@ -556,7 +569,7 @@ public final class AbilityLogic {
         if (direction.lengthSqr() < 1.0E-5D) return;
         Vec3 impulse = direction.normalize().scale(strength);
         target.push(impulse.x, impulse.y * 0.35D, impulse.z);
-        target.hurtMarked = true;
+        target.needsSync = true;
     }
 
     private static void pushAwayFrom(LivingEntity anchor, LivingEntity target, double strength) {
@@ -565,7 +578,7 @@ public final class AbilityLogic {
         if (horiz.lengthSqr() < 1.0E-5D) return;
         Vec3 impulse = horiz.normalize().scale(strength);
         target.push(impulse.x, 0.12D, impulse.z);
-        target.hurtMarked = true;
+        target.needsSync = true;
     }
 
     private static void tempestBlast(ServerPlayer player, int coreRank, double abilityPower) {
@@ -597,7 +610,7 @@ public final class AbilityLogic {
             int active = abilities.activeTicks(id);
             if (active <= 0) continue;
             if (id == AbilityId.FORCE_AEGIS) {
-                tickAegis(player, active);
+                tickAegis(player, abilities, active);
                 continue;
             }
             if (id == AbilityId.WIND_LUNGE) {
@@ -634,7 +647,15 @@ public final class AbilityLogic {
         AbilityCombatEvents.tickPlayer(player);
     }
 
-    private static void tickAegis(ServerPlayer player, int charges) {
+    private static void tickAegis(ServerPlayer player, PlayerAbilities abilities, int charges) {
+        player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, false, true, true));
+        if (AbilityConfig.soulbarEnabled() && player.level().getGameTime() % 20L == 0L && !player.isCreative()
+                && !abilities.consumeSouls(1)) {
+            abilities.setActiveTicks(AbilityId.FORCE_AEGIS, 0);
+            player.removeEffect(MobEffects.SLOWNESS);
+            AbilitySyncEvents.markDirty(player);
+            return;
+        }
         if (!(player.level() instanceof ServerLevel level)) return;
         ParticleOptions particle = isFinalForm(player.getData(AbilitiesAttachments.PLAYER_ABILITIES.get()), AbilityId.FORCE_AEGIS)
                 ? ModParticles.AEGIS_MAX.get()
@@ -1151,9 +1172,9 @@ public final class AbilityLogic {
             Vec3 base = from.lerp(to, t);
             double jitter = 0.22D * (1.0D - Math.abs(0.5D - t) * 1.5D);
             Vec3 next = base.add(
-                    (level.random.nextDouble() - 0.5D) * jitter,
-                    (level.random.nextDouble() - 0.5D) * jitter,
-                    (level.random.nextDouble() - 0.5D) * jitter
+                    (level.getRandom().nextDouble() - 0.5D) * jitter,
+                    (level.getRandom().nextDouble() - 0.5D) * jitter,
+                    (level.getRandom().nextDouble() - 0.5D) * jitter
             );
             for (int s = 0; s <= 2; s++) {
                 Vec3 p = prev.lerp(next, s / 2.0D);
@@ -1172,9 +1193,10 @@ public final class AbilityLogic {
     }
 
     private static void spawnColoredLightning(ServerLevel level, double x, double y, double z, boolean plasma) {
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+        LightningBolt bolt = (LightningBolt) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("lightning_bolt"))
+                .create(level, EntitySpawnReason.TRIGGERED);
         if (bolt != null) {
-            bolt.moveTo(x, y, z);
+            bolt.setPos(x, y, z);
             bolt.setVisualOnly(true);
             level.addFreshEntity(bolt);
         }
@@ -1183,8 +1205,8 @@ public final class AbilityLogic {
         for (int segment = 0; segment < 12; segment++) {
             double progress = segment / 11.0D;
             double spread = 0.16D * (1.0D - progress);
-            level.sendParticles(glow, x + (level.random.nextDouble() - 0.5D) * spread, y + 3.0D - progress * 3.0D,
-                    z + (level.random.nextDouble() - 0.5D) * spread, 0, 0.0D, 0.0D, 0.0D, 1.0D);
+            level.sendParticles(glow, x + (level.getRandom().nextDouble() - 0.5D) * spread, y + 3.0D - progress * 3.0D,
+                    z + (level.getRandom().nextDouble() - 0.5D) * spread, 0, 0.0D, 0.0D, 0.0D, 1.0D);
         }
     }
 
@@ -1253,7 +1275,7 @@ public final class AbilityLogic {
         DAMAGE_ELEMENT.set(element);
         DAMAGE_ATTACKER.set(player);
         try {
-            return target.hurt(source, scaledDamage);
+            return target.hurtOrSimulate(source, scaledDamage);
         } finally {
             if (previous == null) DAMAGE_ELEMENT.remove();
             else DAMAGE_ELEMENT.set(previous);

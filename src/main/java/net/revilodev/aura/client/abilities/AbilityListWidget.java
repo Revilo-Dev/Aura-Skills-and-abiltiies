@@ -3,13 +3,13 @@ package net.revilodev.aura.client.abilities;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.api.distmarker.Dist;
@@ -36,28 +36,28 @@ import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
 public final class AbilityListWidget extends AbstractWidget {
-    private static final ResourceLocation WIDGET_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget.png");
-    private static final ResourceLocation WIDGET_HOVER_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-hovered.png");
-    private static final ResourceLocation WIDGET_DISABLED_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-disabled.png");
-    private static final ResourceLocation WIDGET_DISABLED_HOVER_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-disabled-hovered.png");
-    private static final ResourceLocation WIDGET_PRIMARY_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/ability-primary.png");
-    private static final ResourceLocation WIDGET_PRIMARY_DISABLED_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/ability-primary-disabled.png");
-    private static final ResourceLocation WIDGET_PRIMARY_HOVER_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/ability-primary-hovered.png");
-    private static final ResourceLocation LINK_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/link.png");
-    private static final ResourceLocation LINK_DISABLED_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/link-disabled.png");
-    private static final ResourceLocation ABILITY_ORB_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/icon/ability_orb.png");
-    private static final ResourceLocation LOCKED_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/icon/locked.png");
+    private static final Identifier WIDGET_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget.png");
+    private static final Identifier WIDGET_HOVER_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-hovered.png");
+    private static final Identifier WIDGET_DISABLED_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-disabled.png");
+    private static final Identifier WIDGET_DISABLED_HOVER_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-disabled-hovered.png");
+    private static final Identifier WIDGET_PRIMARY_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/ability-primary.png");
+    private static final Identifier WIDGET_PRIMARY_DISABLED_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/ability-primary-disabled.png");
+    private static final Identifier WIDGET_PRIMARY_HOVER_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/ability-primary-hovered.png");
+    private static final Identifier LINK_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/link.png");
+    private static final Identifier LINK_DISABLED_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/link-disabled.png");
+    private static final Identifier ABILITY_ORB_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/icon/ability_orb.png");
+    private static final Identifier LOCKED_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/icon/locked.png");
 
     private static final int HEADER_HEIGHT = 11;
     private static final int CELL_SIZE = 23;
@@ -200,8 +200,8 @@ public final class AbilityListWidget extends AbstractWidget {
         return 166;
     }
 
-    @Override
-    protected void renderWidget(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
+
+    protected void extractWidgetRenderState(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
         if (!visible || mc.player == null) return;
         reloadAbilities();
         PlayerAbilities abilities = mc.player.getData(AbilitiesAttachments.PLAYER_ABILITIES.get());
@@ -229,7 +229,7 @@ public final class AbilityListWidget extends AbstractWidget {
         offsetY = Math.max(0, Math.min(offsetY, maxOffsetY));
 
         int top = viewportY;
-        RenderSystem.enableBlend();
+
         gg.enableScissor(viewportX, viewportY, viewportX + viewportW, viewportY + viewportH);
 
         // dependency links
@@ -237,10 +237,10 @@ public final class AbilityListWidget extends AbstractWidget {
             if (node.row <= 0 || node.def.required() == null) continue;
             int x = viewportX + node.col * (CELL_SIZE + GAP) - offsetX;
             int y = top + node.row * (CELL_SIZE + GAP) - offsetY;
-            ResourceLocation tex = abilities.canUpgrade(node.def.id(), creative) || abilities.unlocked(node.def.id()) ? LINK_TEX : LINK_DISABLED_TEX;
+            Identifier tex = abilities.canUpgrade(node.def.id(), creative) || abilities.unlocked(node.def.id()) ? LINK_TEX : LINK_DISABLED_TEX;
             int linkX = x + (CELL_SIZE - LINK_WIDTH) / 2;
             int linkY = y - ((LINK_HEIGHT - GAP) / 2);
-            gg.blit(tex, linkX, linkY, 0, 0, LINK_WIDTH, LINK_HEIGHT, LINK_WIDTH, LINK_HEIGHT);
+            gg.blit(tex, linkX, linkY, LINK_WIDTH, LINK_HEIGHT, ((float)(0) / (LINK_WIDTH)), ((float)(0) / (LINK_HEIGHT)), ((float)((0) + (LINK_WIDTH)) / (LINK_WIDTH)), ((float)((0) + (LINK_HEIGHT)) / (LINK_HEIGHT)));
         }
 
         for (Node node : nodes) {
@@ -263,7 +263,7 @@ public final class AbilityListWidget extends AbstractWidget {
             boolean affinityLocked = AbilityConfig.affinityLocked(abilities, def.id());
             int switchCooldown = abilities.switchCooldownTicks(def.id().core());
 
-            ResourceLocation tex;
+            Identifier tex;
             if (!configEnabled || affinityLocked) {
                 tex = hovered ? WIDGET_DISABLED_HOVER_TEX : WIDGET_DISABLED_TEX;
             } else if (primary && !unlocked) {
@@ -283,21 +283,21 @@ public final class AbilityListWidget extends AbstractWidget {
             int shakeX = hovered && def.id() == rejectedAbility && mc.player.tickCount < unavailableClickShakeUntil
                     ? (int) Math.round(Math.sin(mc.player.tickCount * 1.8D)) : 0;
             float hoverScale = hovered ? 1.05F : 1.0F;
-            gg.pose().pushPose();
-            gg.pose().translate(x + CELL_SIZE / 2.0F + shakeX, y + CELL_SIZE / 2.0F, 0.0F);
-            gg.pose().scale(hoverScale, hoverScale, 1.0F);
+            gg.pose().pushMatrix();
+            gg.pose().translate(x + CELL_SIZE / 2.0F + shakeX, y + CELL_SIZE / 2.0F);
+            gg.pose().scale(hoverScale, hoverScale);
             drawScaledTile(gg, tex, -CELL_SIZE / 2, -CELL_SIZE / 2, CELL_SIZE, CELL_SIZE);
-            gg.blit(def.id().iconTexture(finalForm), -CELL_SIZE / 2 + 3, -CELL_SIZE / 2 + 3, 0, 0, 16, 16, 16, 16);
+            gg.blit(def.id().iconTexture(finalForm), -CELL_SIZE / 2 + 3, -CELL_SIZE / 2 + 3, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
             if (affinityLocked) {
-                gg.blit(LOCKED_TEX, -CELL_SIZE / 2 + 3, -CELL_SIZE / 2 + 3, 0, 0, 16, 16, 16, 16);
+                gg.blit(LOCKED_TEX, -CELL_SIZE / 2 + 3, -CELL_SIZE / 2 + 3, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
             }
-            gg.pose().popPose();
+            gg.pose().popMatrix();
             if (!creative && primary && AbilityConfig.switchCooldownsEnabled() && switchCooldown > 0) {
                 gg.fill(x + shakeX + 2, y + 2, x + shakeX + CELL_SIZE - 2, y + CELL_SIZE - 2, 0xA0000000);
                 String remaining = ((switchCooldown + 19) / 20) + "s";
                 int textX = x + shakeX + (CELL_SIZE - mc.font.width(remaining)) / 2;
                 int textY = y + (CELL_SIZE - mc.font.lineHeight) / 2;
-                gg.drawString(mc.font, remaining, textX, textY, 0xFFFFFFFF, true);
+                gg.text(mc.font, remaining, textX, textY, 0xFFFFFFFF, true);
             }
             if (hovered) {
                 hoveredAbility = def.id();
@@ -320,6 +320,10 @@ public final class AbilityListWidget extends AbstractWidget {
                     if (!creative && refund > 0) tooltip.add(Component.literal("| " + pointText(refund)).withStyle(ChatFormatting.RED));
                 } else {
                     tooltip.add(styledStatLine(statParts(def.id(), Math.max(1, lvl), skills, finalForm)));
+                    if (AbilityConfig.soulbarEnabled() && mc.player != null) {
+                        int soulCost = AbilityScaling.soulCost(def.id(), Math.max(1, lvl), CodexAttributes.abilityPower(mc.player, def.id()));
+                        tooltip.add(Component.literal("Soul Cost " + soulCost).withStyle(ChatFormatting.LIGHT_PURPLE));
+                    }
                     tooltip.add(Component.translatable("gui.aura.hint.click_select").withStyle(ChatFormatting.GREEN));
                 }
                 hoveredTooltip = tooltip;
@@ -328,15 +332,14 @@ public final class AbilityListWidget extends AbstractWidget {
         if (hoveredTooltip == null) hoveredAbility = null;
         gg.disableScissor();
         if (hoveredTooltip != null) {
-            gg.pose().pushPose();
-            gg.pose().translate(0.0F, 0.0F, 500.0F);
-            gg.renderTooltip(mc.font, hoveredTooltip, java.util.Optional.empty(), mouseX,
+            gg.pose().pushMatrix();
+            gg.pose().translate(0.0F, 0.0F);
+            gg.setTooltipForNextFrame(mc.font, hoveredTooltip, java.util.Optional.empty(), mouseX,
                     raisedTooltipY(hoveredTooltip, mouseY - 4, viewportY + viewportH));
-            gg.pose().popPose();
+            gg.pose().popMatrix();
         }
     }
 
-    @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (!visible || !active || (button != 0 && button != 1) || !isMouseOver(mx, my) || mc.player == null) return false;
         Node node = nodeAt(mx, my);
@@ -371,9 +374,10 @@ public final class AbilityListWidget extends AbstractWidget {
                 return true;
             }
             if (button == 0) {
-                PacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(0, node.def.id().ordinal()));
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(0, node.def.id().ordinal()));
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENCHANTMENT_TABLE_USE, 0.8F));
             } else if (button == 1) {
-                PacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(1, node.def.id().ordinal()));
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(1, node.def.id().ordinal()));
             }
         } else if (isSpecialization && button == 0) {
             AbilityId current = abilities.selectedSpecialization(node.def.id().element());
@@ -386,7 +390,7 @@ public final class AbilityListWidget extends AbstractWidget {
                 return true;
             }
             if (current != node.def.id()) {
-                PacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(2, node.def.id().ordinal()));
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(2, node.def.id().ordinal()));
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             }
         }
@@ -447,28 +451,28 @@ public final class AbilityListWidget extends AbstractWidget {
         dragging = false;
     }
 
-    private void drawScaledTile(GuiGraphics gg, ResourceLocation tex, int x, int y, int w, int h) {
-        gg.pose().pushPose();
-        gg.pose().translate(x, y, 0.0F);
-        gg.pose().scale(w / 26.0F, h / 26.0F, 1.0F);
-        gg.blit(tex, 0, 0, 0, 0, 26, 26, 26, 26);
-        gg.pose().popPose();
+    private void drawScaledTile(GuiGraphicsExtractor gg, Identifier tex, int x, int y, int w, int h) {
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(w / 26.0F, h / 26.0F);
+        gg.blit(tex, 0, 0, 26, 26, ((float)(0) / (26)), ((float)(0) / (26)), ((float)((0) + (26)) / (26)), ((float)((0) + (26)) / (26)));
+        gg.pose().popMatrix();
     }
 
-    private void drawScaledIcon(GuiGraphics gg, ResourceLocation tex, int x, int y, int size) {
-        gg.pose().pushPose();
-        gg.pose().translate(x, y, 0.0F);
-        gg.pose().scale(size / 16.0F, size / 16.0F, 1.0F);
-        gg.blit(tex, 0, 0, 0, 0, 16, 16, 16, 16);
-        gg.pose().popPose();
+    private void drawScaledIcon(GuiGraphicsExtractor gg, Identifier tex, int x, int y, int size) {
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(size / 16.0F, size / 16.0F);
+        gg.blit(tex, 0, 0, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
+        gg.pose().popMatrix();
     }
 
-    private void drawScaledText(GuiGraphics gg, String text, int x, int y, int color, float scale) {
-        gg.pose().pushPose();
-        gg.pose().translate(x, y, 0.0F);
-        gg.pose().scale(scale, scale, 1.0F);
-        gg.drawString(mc.font, text, 0, 0, color, false);
-        gg.pose().popPose();
+    private void drawScaledText(GuiGraphicsExtractor gg, String text, int x, int y, int color, float scale) {
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(scale, scale);
+        gg.text(mc.font, text, 0, 0, color, false);
+        gg.pose().popMatrix();
     }
 
     private record Node(AbilityDefinition def, int col, int row) {}

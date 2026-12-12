@@ -35,7 +35,7 @@ public final class ClientRuntimeBridge {
     }
 
     private static Object invoke(String methodName, Class<?>[] parameterTypes, Object... args) {
-        if (FMLEnvironment.dist != Dist.CLIENT) {
+        if (FMLEnvironment.getDist() != Dist.CLIENT) {
             return null;
         }
         try {

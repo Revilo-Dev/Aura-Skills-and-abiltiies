@@ -1,42 +1,48 @@
 package net.revilodev.aura.client;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 // skills toggle button
 public final class SkillsToggleButton extends AbstractButton {
-    private ResourceLocation texNormal;
-    private ResourceLocation texHover;
+    private Identifier texNormal;
+    private Identifier texHover;
     private final Runnable onPress;
 
-    public SkillsToggleButton(int x, int y, ResourceLocation normal, ResourceLocation hover, Runnable onPress) {
+    public SkillsToggleButton(int x, int y, Identifier normal, Identifier hover, Runnable onPress) {
         super(x, y, 20, 18, Component.empty());
         this.texNormal = normal;
         this.texHover = hover;
         this.onPress = onPress;
     }
 
-    public void setTextures(ResourceLocation normal, ResourceLocation hover) {
+    public void setTextures(Identifier normal, Identifier hover) {
         this.texNormal = normal;
         this.texHover = hover;
     }
 
     @Override
-    public void onPress() {
+    public void onPress(net.minecraft.client.input.InputWithModifiers ignored) {
         if (onPress != null) onPress.run();
     }
 
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0 || !active || !visible || !isMouseOver(mouseX, mouseY)) return false;
+        onPress(null);
+        return true;
+    }
+
     @Override
-    protected void renderWidget(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
         boolean hovered = this.isMouseOver(mouseX, mouseY);
-        ResourceLocation tex = hovered ? texHover : texNormal;
-        gg.blit(tex, getX(), getY(), 0, 0, this.width, this.height, this.width, this.height);
+        Identifier tex = hovered ? texHover : texNormal;
+        gg.blit(tex, getX(), getY(), this.width, this.height, ((float)(0) / (this.width)), ((float)(0) / (this.height)), ((float)((0) + (this.width)) / (this.width)), ((float)((0) + (this.height)) / (this.height)));
     }
 
     @Override

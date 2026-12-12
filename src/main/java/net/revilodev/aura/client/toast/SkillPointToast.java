@@ -1,19 +1,19 @@
 package net.revilodev.aura.client.toast;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
-import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.revilodev.aura.skills.SkillCategory;
 
-// skill point toast
 public final class SkillPointToast implements Toast {
     private static final Object GLOBAL_TOKEN = new Object();
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("aura", "textures/gui/sprites/skill_toast.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("aura", "textures/gui/sprites/skill_toast.png");
     private static final long DISPLAY_TIME_MS = 5000L;
     private static final int TITLE_COLOR = 0x000000;
     private static final int SUBTITLE_COLOR = 0x1F4E8C;
@@ -22,9 +22,9 @@ public final class SkillPointToast implements Toast {
     private final Component title;
     private Component subtitle;
     private final Item icon;
-    private int points;
     private long lastChanged;
     private boolean changed;
+    private Visibility wantedVisibility = Visibility.SHOW;
 
     public SkillPointToast(SkillCategory category, int points, Component title, Component subtitle, Item icon) {
         this(category, category, points, title, subtitle, icon);
@@ -36,13 +36,12 @@ public final class SkillPointToast implements Toast {
         this.title = title;
         this.subtitle = subtitle;
         this.icon = icon;
-        this.points = points;
     }
 
     public static void show(SkillCategory category, int delta, int total) {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null) return;
-        ToastComponent toasts = mc.getToasts();
+        ToastManager toasts = mc.gui.toastManager();
         SkillPointToast existing = toasts.getToast(SkillPointToast.class, category);
         if (existing != null) {
             existing.addPoints(delta);
@@ -66,7 +65,7 @@ public final class SkillPointToast implements Toast {
     public static void showGlobal(int delta, int total, Component title) {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null) return;
-        ToastComponent toasts = mc.getToasts();
+        ToastManager toasts = mc.gui.toastManager();
         SkillPointToast existing = toasts.getToast(SkillPointToast.class, GLOBAL_TOKEN);
         if (existing != null) {
             existing.addPoints(delta);
@@ -84,20 +83,37 @@ public final class SkillPointToast implements Toast {
         ));
     }
 
-    public Visibility render(GuiGraphics gg, ToastComponent component, long time) {
+    @Override
+    public Visibility getWantedVisibility() {
+        return wantedVisibility;
+    }
+
+    @Override
+    public void update(ToastManager manager, long time) {
         if (changed) {
             lastChanged = time;
             changed = false;
         }
-        gg.blit(TEXTURE, 0, 0, 0, 0, this.width(), this.height(), this.width(), this.height());
-        if (icon != null) gg.renderItem(new ItemStack(icon), 6, 6);
-        gg.drawString(Minecraft.getInstance().font, title, 30, 7, TITLE_COLOR, false);
-        gg.drawString(Minecraft.getInstance().font, subtitle, 30, 18, SUBTITLE_COLOR, false);
-        return time - lastChanged >= DISPLAY_TIME_MS ? Visibility.HIDE : Visibility.SHOW;
+        wantedVisibility = time - lastChanged >= DISPLAY_TIME_MS ? Visibility.HIDE : Visibility.SHOW;
     }
 
-    public int width() { return 160; }
-    public int height() { return 32; }
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long time) {
+        graphics.blit(TEXTURE, 0, 0, width(), height(), 0.0F, 0.0F, width(), height());
+        if (icon != null) graphics.item(new ItemStack(icon), 6, 6);
+        graphics.text(font, title, 30, 7, TITLE_COLOR, false);
+        graphics.text(font, subtitle, 30, 18, SUBTITLE_COLOR, false);
+    }
+
+    @Override
+    public int width() {
+        return 160;
+    }
+
+    @Override
+    public int height() {
+        return 32;
+    }
 
     @Override
     public Object getToken() {
@@ -106,8 +122,7 @@ public final class SkillPointToast implements Toast {
 
     private void addPoints(int delta) {
         if (delta <= 0) return;
-        points += delta;
-        String deltaText = points == 1 ? "+1" : ("+" + points);
+        String deltaText = delta == 1 ? "+1" : ("+" + delta);
         subtitle = token == GLOBAL_TOKEN
                 ? Component.translatable("toast.aura.skill_point_delta", deltaText)
                 : Component.translatable("toast.aura.skill_point_category_delta", category.title(), deltaText);

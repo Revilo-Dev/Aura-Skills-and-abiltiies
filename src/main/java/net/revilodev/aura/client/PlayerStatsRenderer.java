@@ -4,12 +4,13 @@ import com.revilo.levelup.api.LevelUpApi;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -34,6 +35,24 @@ import java.util.Locale;
 @SuppressWarnings("resource")
 public final class PlayerStatsRenderer {
     private static final ResourceKey<Enchantment> ABILITY_POWER_ENCHANT = enchantmentKey("ability_power");
+    private static final Identifier LEVEL_BAR_TEX = Identifier.fromNamespaceAndPath("aura", "textures/gui/levelbar-small.png");
+    private static final Identifier LEVEL_BAR_PROGRESS_TEX = Identifier.fromNamespaceAndPath("aura", "textures/gui/levelbar-small-progress.png");
+    private static final Identifier LEVEL_BAR_CHANGE_TEX = Identifier.fromNamespaceAndPath("aura", "textures/gui/levelbar-small-progress-change.png");
+    private static final int LEVEL_BAR_WIDTH = 95;
+    private static final int LEVEL_BAR_TEXTURE_WIDTH = 95;
+    private static final int LEVEL_BAR_HEIGHT = 5;
+    private static final long LEVEL_BAR_ANIMATION_MS = 350L;
+    private static final long LEVEL_BAR_CHANGE_DELAY_MS = 300L;
+    private static float levelBarMainValue = -1.0F;
+    private static float levelBarMainStart;
+    private static float levelBarMainTarget;
+    private static long levelBarMainAnimationStart;
+    private static float levelBarChangeValue = -1.0F;
+    private static float levelBarChangeStart;
+    private static float levelBarChangeTarget;
+    private static long levelBarChangeAnimationStart;
+    private static long levelBarChangeDelayUntil;
+    private static java.util.UUID levelBarAnimationPlayer;
     private static final int CONTENT_TOP = 38;
     private static final int CONTENT_BOTTOM = 6;
     private static final int SCROLL_AREA_OFFSET_Y = -4;
@@ -43,7 +62,7 @@ public final class PlayerStatsRenderer {
     private PlayerStatsRenderer() {
     }
 
-    public static Result render(GuiGraphics graphics, int panelX, int panelY, int panelWidth, int panelHeight,
+    public static Result render(GuiGraphicsExtractor graphics, int panelX, int panelY, int panelWidth, int panelHeight,
                                 int scroll, int mouseX, int mouseY) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) return new Result(0, null, null, null);
@@ -51,15 +70,22 @@ public final class PlayerStatsRenderer {
         Player player = minecraft.player;
         int level = LevelUpApi.levelForTotalXp(LevelUpApi.getXp(player));
         drawOutlinedLevel(graphics, minecraft, Integer.toString(level), panelX + panelWidth / 2, panelY + 10);
-        int xpX = panelX + 19;
+        int xpX = panelX + (panelWidth - LEVEL_BAR_WIDTH) / 2;
         int xpY = panelY + 28;
-        int xpWidth = panelWidth - 38;
         long xpCurrent = LevelUpApi.getXpIntoCurrentLevel(player);
         long xpMaximum = Math.max(1L, LevelUpApi.getXpNeededForNextLevel(player));
-        graphics.fill(xpX, xpY, xpX + xpWidth, xpY + 6, 0xFF151515);
-        graphics.fill(xpX + 1, xpY + 1, xpX + xpWidth - 1, xpY + 5, 0xFF384552);
-        graphics.fill(xpX + 2, xpY + 2, xpX + 2 + Math.round((xpWidth - 4) * LevelUpApi.getProgressToNextLevel(player)), xpY + 4, 0xFF76B8FF);
-        boolean xpBarHovered = mouseX >= xpX && mouseX <= xpX + xpWidth && mouseY >= xpY && mouseY <= xpY + 6;
+        graphics.blit(LEVEL_BAR_TEX, xpX, xpY, LEVEL_BAR_WIDTH, LEVEL_BAR_HEIGHT, 0.0F, 0.0F, 1.0F, 1.0F);
+        float progress = Math.max(0.0F, Math.min(1.0F, LevelUpApi.getProgressToNextLevel(player)));
+        BarProgress barProgress = updateLevelBarProgress(player, progress);
+        int changeWidth = Math.round(LEVEL_BAR_WIDTH * barProgress.change());
+        int changeSourceWidth = Math.round(LEVEL_BAR_TEXTURE_WIDTH * barProgress.change());
+        if (changeWidth > 0) graphics.blit(LEVEL_BAR_CHANGE_TEX, xpX, xpY, changeWidth, LEVEL_BAR_HEIGHT, 0.0F, 0.0F,
+                (float) changeSourceWidth / LEVEL_BAR_TEXTURE_WIDTH, 1.0F);
+        int progressWidth = Math.round(LEVEL_BAR_WIDTH * barProgress.main());
+        int progressSourceWidth = Math.round(LEVEL_BAR_TEXTURE_WIDTH * barProgress.main());
+        if (progressWidth > 0) graphics.blit(LEVEL_BAR_PROGRESS_TEX, xpX, xpY, progressWidth, LEVEL_BAR_HEIGHT, 0.0F, 0.0F,
+                (float) progressSourceWidth / LEVEL_BAR_TEXTURE_WIDTH, 1.0F);
+        boolean xpBarHovered = mouseX >= xpX && mouseX <= xpX + LEVEL_BAR_WIDTH && mouseY >= xpY && mouseY <= xpY + LEVEL_BAR_HEIGHT;
 
         List<Line> lines = lines(player);
         int contentX = panelX + 8;
@@ -97,8 +123,51 @@ public final class PlayerStatsRenderer {
         }
         graphics.disableScissor();
         drawScrollbar(graphics, contentRight, contentY, contentBottom, clampedScroll, maxScroll, contentHeight(lines));
-        if (xpBarHovered) graphics.renderTooltip(minecraft.font, Component.literal(xpCurrent + " / " + xpMaximum + " XP"), mouseX, mouseY);
+        if (xpBarHovered) graphics.setTooltipForNextFrame(minecraft.font, Component.literal(xpCurrent + " / " + xpMaximum + " XP"), mouseX, mouseY);
         return new Result(maxScroll, hoveredKey, hoveredAbility, hoveredSkill);
+    }
+
+    private static BarProgress updateLevelBarProgress(Player player, float progress) {
+        long now = System.currentTimeMillis();
+        if (!player.getUUID().equals(levelBarAnimationPlayer) || levelBarMainValue < 0.0F) {
+            levelBarAnimationPlayer = player.getUUID();
+            levelBarMainValue = progress;
+            levelBarMainStart = progress;
+            levelBarMainTarget = progress;
+            levelBarMainAnimationStart = now;
+            levelBarChangeValue = progress;
+            levelBarChangeStart = progress;
+            levelBarChangeTarget = progress;
+            levelBarChangeAnimationStart = now;
+            levelBarChangeDelayUntil = now;
+            return new BarProgress(progress, progress);
+        }
+        if (Math.abs(progress - levelBarMainTarget) > 0.001F) {
+            levelBarMainValue = interpolate(levelBarMainStart, levelBarMainTarget,
+                    now - levelBarMainAnimationStart, LEVEL_BAR_ANIMATION_MS);
+            levelBarChangeValue = interpolate(levelBarChangeStart, levelBarChangeTarget,
+                    Math.max(0L, now - levelBarChangeAnimationStart), LEVEL_BAR_ANIMATION_MS);
+            levelBarMainStart = levelBarMainValue;
+            levelBarMainTarget = progress;
+            levelBarMainAnimationStart = now;
+            levelBarChangeStart = levelBarChangeValue;
+            levelBarChangeTarget = progress;
+            levelBarChangeAnimationStart = now + LEVEL_BAR_CHANGE_DELAY_MS;
+            levelBarChangeDelayUntil = levelBarChangeAnimationStart;
+        }
+        levelBarMainValue = interpolate(levelBarMainStart, levelBarMainTarget,
+                now - levelBarMainAnimationStart, LEVEL_BAR_ANIMATION_MS);
+        if (now >= levelBarChangeDelayUntil) {
+            levelBarChangeValue = interpolate(levelBarChangeStart, levelBarChangeTarget,
+                    now - levelBarChangeAnimationStart, LEVEL_BAR_ANIMATION_MS);
+        }
+        return new BarProgress(levelBarMainValue, levelBarChangeValue);
+    }
+
+    private static float interpolate(float start, float target, long elapsed, long duration) {
+        float progress = Math.min(1.0F, Math.max(0.0F, elapsed / (float) duration));
+        float smooth = progress * progress * (3.0F - 2.0F * progress);
+        return start + (target - start) * smooth;
     }
 
     public static boolean contains(int panelX, int panelY, int panelWidth, int panelHeight, double mouseX, double mouseY) {
@@ -116,8 +185,10 @@ public final class PlayerStatsRenderer {
         lines.add(Line.stat("skills_spent", "Skill Points Spent", Integer.toString(skillPointsSpent(skills)), 0xFF6AB2FF, "Allocated skill levels"));
         lines.add(Line.stat("abilities_spent", "Ability Points Spent", Integer.toString(abilityPointsSpent(abilities)), 0xFFC78CFF, "Total ability upgrade cost paid"));
         lines.add(Line.stat("ability_power", "Ability Power", fmt(effectiveAbilityPower(player)), 0xFFC78CFF, "Armor, held-item, and enchantment ability power"));
-        lines.add(Line.stat("attack_damage", "Attack Damage", fmt(player.getAttributeValue(Attributes.ATTACK_DAMAGE)), 0xFF8D8D8D, "Attack damage attribute"));
-        lines.add(Line.stat("defence", "Defence", Integer.toString(player.getArmorValue()), 0xFF8D8D8D, "Equipped armor"));
+        lines.add(Line.stat("attack_damage", "Attack Damage", fmt(attackDamage(player)), 0xFF8D8D8D, "Held weapon and damage enchantments"));
+        lines.add(Line.stat("defence", "Defence", fmt(player.getAttributeValue(Attributes.ARMOR)), 0xFF8D8D8D, "Equipped armor"));
+        lines.add(Line.stat("armor_toughness", "Armor Toughness", fmt(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS)), 0xFF8D8D8D, "Equipped armor toughness"));
+        lines.add(Line.stat("protection", "Protection", Integer.toString(protectionEnchantmentLevel(player)), 0xFF8D8D8D, "Armor protection enchantments"));
         lines.add(Line.stat("health", "Max Health", fmt(player.getMaxHealth()), 0xFFFFB3B3, "Maximum health attribute"));
         lines.add(Line.stat("speed", "Movement Speed", fmt(player.getAttributeValue(Attributes.MOVEMENT_SPEED)), modified(skills, SkillId.AGILITY) ? 0xFF99FFB6 : 0xFF8D8D8D, "Movement speed attribute"));
 
@@ -181,31 +252,61 @@ public final class PlayerStatsRenderer {
         return skills.level(id) > 0;
     }
 
+    public static double attackDamage(Player player) {
+        double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        int sharpness = enchantmentLevel(player.getMainHandItem(), "minecraft:sharpness");
+        return damage + (sharpness > 0 ? 0.5D + sharpness * 0.5D : 0.0D);
+    }
+
+    public static int protectionEnchantmentLevel(Player player) {
+        int total = 0;
+        for (ItemStack stack : net.revilodev.aura.util.AuraCompat.armorSlots(player)) {
+            total += enchantmentLevel(stack, "minecraft:protection");
+            total += enchantmentLevel(stack, "minecraft:fire_protection");
+            total += enchantmentLevel(stack, "minecraft:blast_protection");
+            total += enchantmentLevel(stack, "minecraft:projectile_protection");
+            total += enchantmentLevel(stack, "minecraft:feather_falling");
+        }
+        return total;
+    }
+
     private static double effectiveAbilityPower(Player player) {
         int level = allEquipmentEnchantmentLevel(player, ABILITY_POWER_ENCHANT);
         return CodexAttributes.baseAbilityPower(player) * (1.0D + AbilityConfig.abilityPowerEnchantScale(level));
     }
 
     private static ResourceKey<Enchantment> enchantmentKey(String name) {
-        return ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath("aura", name));
+        return ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath("aura", name));
     }
 
     private static int allEquipmentEnchantmentLevel(Player player, ResourceKey<Enchantment> enchantment) {
         int level = toolEnchantmentLevel(player, enchantment);
         Holder<Enchantment> holder = enchantmentHolder(player, enchantment);
         if (holder == null) return level;
-        for (var stack : player.getArmorSlots()) level = Math.max(level, EnchantmentHelper.getItemEnchantmentLevel(holder, stack));
+        for (var stack : net.revilodev.aura.util.AuraCompat.armorSlots(player)) level = Math.max(level, EnchantmentHelper.getItemEnchantmentLevel(holder, stack));
         return level;
     }
 
     private static int toolEnchantmentLevel(Player player, ResourceKey<Enchantment> enchantment) {
         Holder<Enchantment> holder = enchantmentHolder(player, enchantment);
         if (holder == null) return 0;
-        return EnchantmentHelper.getItemEnchantmentLevel(holder, player.getMainHandItem());
+        return Math.max(
+                EnchantmentHelper.getItemEnchantmentLevel(holder, player.getMainHandItem()),
+                EnchantmentHelper.getItemEnchantmentLevel(holder, player.getOffhandItem())
+        );
+    }
+
+    private static int enchantmentLevel(ItemStack stack, String id) {
+        for (var entry : EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()) {
+            if (entry.getKey().unwrapKey().map(key -> key.identifier().toString().equals(id)).orElse(false)) {
+                return entry.getIntValue();
+            }
+        }
+        return 0;
     }
 
     private static Holder<Enchantment> enchantmentHolder(Player player, ResourceKey<Enchantment> enchantment) {
-        return player.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(enchantment).orElse(null);
+        return player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantment);
     }
 
     private static int contentHeight(List<Line> lines) {
@@ -214,20 +315,20 @@ public final class PlayerStatsRenderer {
         return height;
     }
 
-    private static void drawCategory(GuiGraphics graphics, Minecraft minecraft, int x, int right, int y, String title) {
+    private static void drawCategory(GuiGraphicsExtractor graphics, Minecraft minecraft, int x, int right, int y, String title) {
         drawScaled(graphics, minecraft, title, x + 2, y + 2, 0xA0000000, 0.65F);
         drawScaled(graphics, minecraft, title, x + 1, y + 1, 0xFFFFD879, 0.65F);
         int lineX = x + 5 + Math.round(minecraft.font.width(title) * 0.65F);
         graphics.fillGradient(lineX, y + 5, right - 2, y + 6, 0xC0D39B45, 0x00D39B45);
     }
 
-    private static void drawSubcategory(GuiGraphics graphics, Minecraft minecraft, int x, int right, int y, String title) {
+    private static void drawSubcategory(GuiGraphicsExtractor graphics, Minecraft minecraft, int x, int right, int y, String title) {
         drawScaled(graphics, minecraft, title, x + 2, y + 1, 0xFF9B7327, 0.60F);
         int lineX = x + 5 + Math.round(minecraft.font.width(title) * 0.60F);
         graphics.fillGradient(lineX, y + 4, right - 2, y + 5, 0xA075531B, 0x0075531B);
     }
 
-    private static void drawRow(GuiGraphics graphics, Minecraft minecraft, int x, int right, int y, Line line, boolean hovered) {
+    private static void drawRow(GuiGraphicsExtractor graphics, Minecraft minecraft, int x, int right, int y, Line line, boolean hovered) {
         if (hovered) graphics.fill(x, y, right, y + ROW_HEIGHT - 1, 0x406D9CD0);
         int textY = hovered ? y : y + 1;
         int labelColor = line.color() == 0xFF8D8D8D ? 0xFF707070 : 0xFFC2C2C2;
@@ -241,7 +342,7 @@ public final class PlayerStatsRenderer {
         drawScaled(graphics, minecraft, line.value(), valueX, textY, line.color(), 0.65F);
     }
 
-    private static void drawScrollbar(GuiGraphics graphics, int right, int top, int bottom, int scroll, int maxScroll, int contentHeight) {
+    private static void drawScrollbar(GuiGraphicsExtractor graphics, int right, int top, int bottom, int scroll, int maxScroll, int contentHeight) {
         if (maxScroll <= 0) return;
         int viewportHeight = bottom - top;
         int thumbHeight = Math.max(12, viewportHeight * viewportHeight / contentHeight);
@@ -250,7 +351,7 @@ public final class PlayerStatsRenderer {
         graphics.fill(right - 2, thumbY, right, thumbY + thumbHeight, 0xFFA0A0A0);
     }
 
-    private static void drawOutlinedLevel(GuiGraphics graphics, Minecraft minecraft, String level, int centerX, int y) {
+    private static void drawOutlinedLevel(GuiGraphicsExtractor graphics, Minecraft minecraft, String level, int centerX, int y) {
         float scale = 1.65F;
         int x = centerX - Math.round(minecraft.font.width(level) * scale) / 2;
         for (int offsetX = -1; offsetX <= 1; offsetX++) {
@@ -261,20 +362,20 @@ public final class PlayerStatsRenderer {
         drawScaled(graphics, minecraft, level, x, y, 0xFF72C7FF, scale);
     }
 
-    private static void drawScaled(GuiGraphics graphics, Minecraft minecraft, String text, int x, int y, int color, float scale) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0.0F);
-        graphics.pose().scale(scale, scale, 1.0F);
-        graphics.drawString(minecraft.font, text, 0, 0, color, false);
-        graphics.pose().popPose();
+    private static void drawScaled(GuiGraphicsExtractor graphics, Minecraft minecraft, String text, int x, int y, int color, float scale) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale, scale);
+        graphics.text(minecraft.font, text, 0, 0, color, false);
+        graphics.pose().popMatrix();
     }
 
-    private static void drawIcon(GuiGraphics graphics, ResourceLocation icon, int x, int y) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0.0F);
-        graphics.pose().scale(0.5F, 0.5F, 1.0F);
-        graphics.blit(icon, 0, 0, 0, 0, 16, 16, 16, 16);
-        graphics.pose().popPose();
+    private static void drawIcon(GuiGraphicsExtractor graphics, Identifier icon, int x, int y) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(0.5F, 0.5F);
+        graphics.blit(icon, 0, 0, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
+        graphics.pose().popMatrix();
     }
 
     private static int elementColor(AbilityElement element) {
@@ -345,8 +446,11 @@ public final class PlayerStatsRenderer {
     public record Result(int maxScroll, String hoveredKey, AbilityId hoveredAbility, SkillId hoveredSkill) {
     }
 
+    private record BarProgress(float main, float change) {
+    }
+
     private record Line(String key, String label, String value, int color, String source, boolean category, boolean subcategory,
-                        ResourceLocation icon, AbilityId ability, SkillId skill) {
+                        Identifier icon, AbilityId ability, SkillId skill) {
         static Line category(String title) {
             return new Line("category_" + title, title, "", 0, "", true, false, null, null, null);
         }

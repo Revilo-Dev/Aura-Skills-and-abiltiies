@@ -2,13 +2,13 @@ package net.revilodev.aura.client.abilities;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
@@ -40,18 +40,18 @@ public final class AbilityDetailsPanel extends AbstractWidget {
     private static final int CONTENT_BOTTOM_PADDING = 24;
     private static final int HEADER_ICON_SIZE = 12;
     private static final int SMALL_LINE_STEP = 5;
-    private static final ResourceLocation TEX_UP =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_upgrade_button.png");
-    private static final ResourceLocation TEX_UP_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_upgrade_button_hover.png");
-    private static final ResourceLocation TEX_UP_DISABLED =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_upgrade_button_disabled.png");
-    private static final ResourceLocation TEX_DOWN =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_downgrade.png");
-    private static final ResourceLocation TEX_DOWN_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_downgrade_hover.png");
-    private static final ResourceLocation TEX_DOWN_DISABLED =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_downgrade_disabled.png");
+    private static final Identifier TEX_UP =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_upgrade_button.png");
+    private static final Identifier TEX_UP_HOVER =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_upgrade_button_hover.png");
+    private static final Identifier TEX_UP_DISABLED =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_upgrade_button_disabled.png");
+    private static final Identifier TEX_DOWN =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_downgrade.png");
+    private static final Identifier TEX_DOWN_HOVER =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_downgrade_hover.png");
+    private static final Identifier TEX_DOWN_DISABLED =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_downgrade_disabled.png");
 
     private final Minecraft mc = Minecraft.getInstance();
     private final UpgradeButton upgrade = new UpgradeButton(0, 0);
@@ -114,8 +114,8 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         return mx >= getX() && mx <= getX() + width && my >= getY() && my <= getY() + height;
     }
 
-    @Override
-    protected void renderWidget(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
+
+    protected void extractWidgetRenderState(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
         if (!visible || mc.player == null || ability == null) {
             upgrade.visible = false;
             downgrade.visible = false;
@@ -129,7 +129,7 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         int w = width;
 
         gg.fill(x, y, x + w, y + height, 0xFF373737);
-        gg.hLine(x, x + w, y, 0xAA5A5A5A);
+        gg.horizontalLine(x, x + w, y, 0xAA5A5A5A);
 
         PlayerAbilities abilities = mc.player.getData(AbilitiesAttachments.PLAYER_ABILITIES.get());
         PlayerSkills skills = mc.player.getData(SkillsAttachments.PLAYER_SKILLS.get());
@@ -145,7 +145,7 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         boolean specialization = ability.type() == net.revilodev.aura.abilities.AbilityNodeType.SPECIALIZATION;
         boolean finalForm = AbilityConfig.ultimateAbilitiesEnabled() && abilities.rank(ability.id().core()) >= ability.id().core().maxRank();
 
-        gg.blit(ability.id().iconTexture(finalForm), x + 3, y + 4, 0, 0, HEADER_ICON_SIZE, HEADER_ICON_SIZE, HEADER_ICON_SIZE, HEADER_ICON_SIZE);
+        gg.blit(ability.id().iconTexture(finalForm), x + 3, y + 4, HEADER_ICON_SIZE, HEADER_ICON_SIZE, ((float)(0) / (HEADER_ICON_SIZE)), ((float)(0) / (HEADER_ICON_SIZE)), ((float)((0) + (HEADER_ICON_SIZE)) / (HEADER_ICON_SIZE)), ((float)((0) + (HEADER_ICON_SIZE)) / (HEADER_ICON_SIZE)));
         drawScaledText(gg, ability.id().title(finalForm), x + 17, y + 5, 0xFFFFFF, HEADER_TEXT_SCALE);
         drawScaledText(gg, "level: " + displayLevel + "/" + ability.id().core().maxRank(), x + 17, y + 11, 0xD0D0D0, HEADER_TEXT_SCALE);
 
@@ -201,12 +201,11 @@ public final class AbilityDetailsPanel extends AbstractWidget {
                 && !AuraClientConfig.blockAbilitySwitching();
     }
 
-    @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!visible || !active || button != 0) return false;
-        if (upgrade.visible && upgrade.isMouseOver(mouseX, mouseY)) { upgrade.onPress(); return true; }
-        if (downgrade.visible && downgrade.isMouseOver(mouseX, mouseY)) { downgrade.onPress(); return true; }
-        if (select.visible && select.isMouseOver(mouseX, mouseY)) { select.onPress(); return true; }
+        if (upgrade.visible && upgrade.isMouseOver(mouseX, mouseY)) { upgrade.onPress(null); return true; }
+        if (downgrade.visible && downgrade.isMouseOver(mouseX, mouseY)) { downgrade.onPress(null); return true; }
+        if (select.visible && select.isMouseOver(mouseX, mouseY)) { select.onPress(null); return true; }
         return false;
     }
 
@@ -238,22 +237,22 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         return lines * SMALL_LINE_STEP;
     }
 
-    private void drawAbilityStatLine(GuiGraphics gg, int x, int y, int scaledWidth, AbilityId id, int level, PlayerSkills skills, boolean finalForm) {
+    private void drawAbilityStatLine(GuiGraphicsExtractor gg, int x, int y, int scaledWidth, AbilityId id, int level, PlayerSkills skills, boolean finalForm) {
         List<StatPart> parts = statParts(id, level, skills, finalForm);
-        gg.pose().pushPose();
-        gg.pose().translate(x, y, 0.0F);
-        gg.pose().scale(SMALL_TEXT_SCALE, SMALL_TEXT_SCALE, 1.0F);
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(SMALL_TEXT_SCALE, SMALL_TEXT_SCALE);
         int xx = 0;
         for (int i = 0; i < parts.size(); i++) {
             StatPart part = parts.get(i);
-            gg.drawString(mc.font, part.text(), xx, 0, part.color(), false);
+            gg.text(mc.font, part.text(), xx, 0, part.color(), false);
             xx += mc.font.width(part.text());
             if (i < parts.size() - 1) {
-                gg.drawString(mc.font, " | ", xx, 0, 0xD0D0D0, false);
+                gg.text(mc.font, " | ", xx, 0, 0xD0D0D0, false);
                 xx += mc.font.width(" | ");
             }
         }
-        gg.pose().popPose();
+        gg.pose().popMatrix();
     }
 
     private String abilityStatText(AbilityId id, int level, PlayerSkills skills, boolean finalForm) {
@@ -271,6 +270,9 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         }
         int cooldownTicks = AbilityScaling.cooldownTicks(id, level, skills, mc.player);
         out.add(new StatPart("Cooldown " + formatSeconds(cooldownTicks), 0xF0D15C));
+        if (AbilityConfig.soulbarEnabled() && mc.player != null) {
+            out.add(new StatPart("Souls " + AbilityScaling.soulCost(id, Math.max(1, level), CodexAttributes.abilityPower(mc.player, id)), 0xD48CFF));
+        }
 
         int effectDuration = AbilityScaling.durationTicks(id, level, 1.0D);
         float directDamage = AbilityScaling.inflictedDamage(id, level, finalForm, 1.0F);
@@ -360,26 +362,26 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         return out;
     }
 
-    private int drawSmallWrapped(GuiGraphics gg, String text, int x, int y, int width, int color) {
+    private int drawSmallWrapped(GuiGraphicsExtractor gg, String text, int x, int y, int width, int color) {
         int scaledWidth = Math.max(1, Mth.floor(width / SMALL_TEXT_SCALE));
         int yy = y;
         for (var line : mc.font.split(Component.literal(text), scaledWidth)) {
-            gg.pose().pushPose();
-            gg.pose().translate(x, yy, 0.0F);
-            gg.pose().scale(SMALL_TEXT_SCALE, SMALL_TEXT_SCALE, 1.0F);
-            gg.drawString(mc.font, line, 0, 0, color, false);
-            gg.pose().popPose();
+            gg.pose().pushMatrix();
+            gg.pose().translate(x, yy);
+            gg.pose().scale(SMALL_TEXT_SCALE, SMALL_TEXT_SCALE);
+            gg.text(mc.font, line, 0, 0, color, false);
+            gg.pose().popMatrix();
             yy += SMALL_LINE_STEP;
         }
         return yy;
     }
 
-    private void drawScaledText(GuiGraphics gg, String text, int x, int y, int color, float scale) {
-        gg.pose().pushPose();
-        gg.pose().translate(x, y, 0);
-        gg.pose().scale(scale, scale, 1.0F);
-        gg.drawString(mc.font, text, 0, 0, color, false);
-        gg.pose().popPose();
+    private void drawScaledText(GuiGraphicsExtractor gg, String text, int x, int y, int color, float scale) {
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(scale, scale);
+        gg.text(mc.font, text, 0, 0, color, false);
+        gg.pose().popMatrix();
     }
 
     private static String formatSeconds(int ticks) {
@@ -414,7 +416,7 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         return mouseX >= keybindLeft && mouseX <= keybindRight && mouseY >= keybindTop && mouseY <= keybindBottom;
     }
 
-    private void drawKeybindTooltip(GuiGraphics gg, int mouseX, int mouseY, List<AbilityId> abilityConflicts, List<KeyMapping> keyConflicts) {
+    private void drawKeybindTooltip(GuiGraphicsExtractor gg, int mouseX, int mouseY, List<AbilityId> abilityConflicts, List<KeyMapping> keyConflicts) {
         List<Component> lines = new ArrayList<>();
         for (AbilityId id : abilityConflicts) {
             lines.add(Component.literal("Conflicts with ability: " + id.title()));
@@ -423,7 +425,7 @@ public final class AbilityDetailsPanel extends AbstractWidget {
             lines.add(Component.literal("Conflicts with: " + Component.translatable(mapping.getName()).getString()));
         }
         if (lines.isEmpty()) return;
-        gg.renderTooltip(mc.font, lines, java.util.Optional.empty(), mouseX, mouseY);
+        gg.setTooltipForNextFrame(mc.font, lines, java.util.Optional.empty(), mouseX, mouseY);
     }
 
     private record StatPart(String text, int color) {}
@@ -432,15 +434,16 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         UpgradeButton(int x, int y) { super(x, y, 58, 18, Component.literal("Upgrade")); }
 
         @Override
-        public void onPress() {
+        public void onPress(net.minecraft.client.input.InputWithModifiers ignored) {
             if (!active || ability == null || AuraClientConfig.blockUpgradeDowngrade()) return;
-            PacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(0, ability.id().ordinal()));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(0, ability.id().ordinal()));
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENCHANTMENT_TABLE_USE, 0.8F));
         }
 
         @Override
-        protected void renderWidget(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
-            ResourceLocation tex = !active ? TEX_UP_DISABLED : (isMouseOver(mouseX, mouseY) ? TEX_UP_HOVER : TEX_UP);
-            gg.blit(tex, getX(), getY(), 0, 0, width, height, width, height);
+        protected void extractContents(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
+            Identifier tex = !active ? TEX_UP_DISABLED : (isMouseOver(mouseX, mouseY) ? TEX_UP_HOVER : TEX_UP);
+            gg.blit(tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
             drawScaledText(gg, getMessage().getString(), getX() + 14, getY() + 6, active ? 0xFFFFFF : 0x808080, 0.62F);
         }
 
@@ -452,15 +455,15 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         DowngradeButton(int x, int y) { super(x, y, 58, 18, Component.literal("Downgrade")); }
 
         @Override
-        public void onPress() {
+        public void onPress(net.minecraft.client.input.InputWithModifiers ignored) {
             if (!active || ability == null || AuraClientConfig.blockUpgradeDowngrade()) return;
-            PacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(1, ability.id().ordinal()));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(1, ability.id().ordinal()));
         }
 
         @Override
-        protected void renderWidget(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
-            ResourceLocation tex = !active ? TEX_DOWN_DISABLED : (isMouseOver(mouseX, mouseY) ? TEX_DOWN_HOVER : TEX_DOWN);
-            gg.blit(tex, getX(), getY(), 0, 0, width, height, width, height);
+        protected void extractContents(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
+            Identifier tex = !active ? TEX_DOWN_DISABLED : (isMouseOver(mouseX, mouseY) ? TEX_DOWN_HOVER : TEX_DOWN);
+            gg.blit(tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
             drawScaledText(gg, getMessage().getString(), getX() + 13, getY() + 6, active ? 0xFFFFFF : 0x808080, 0.62F);
         }
 
@@ -472,18 +475,18 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         SelectButton(int x, int y) { super(x, y, 58, 18, Component.literal("Select")); }
 
         @Override
-        public void onPress() {
+        public void onPress(net.minecraft.client.input.InputWithModifiers ignored) {
             if (!active || ability == null || AuraClientConfig.blockAbilitySwitching()) return;
             PlayerAbilities abilities = mc.player == null ? null : mc.player.getData(AbilitiesAttachments.PLAYER_ABILITIES.get());
             if (abilities == null || abilities.selectedSpecialization(ability.id().element()) == ability.id()) return;
-            PacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(2, ability.id().ordinal()));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(2, ability.id().ordinal()));
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }
 
         @Override
-        protected void renderWidget(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
-            ResourceLocation tex = !active ? TEX_UP_DISABLED : (isMouseOver(mouseX, mouseY) ? TEX_UP_HOVER : TEX_UP);
-            gg.blit(tex, getX(), getY(), 0, 0, width, height, width, height);
+        protected void extractContents(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
+            Identifier tex = !active ? TEX_UP_DISABLED : (isMouseOver(mouseX, mouseY) ? TEX_UP_HOVER : TEX_UP);
+            gg.blit(tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
             drawScaledText(gg, getMessage().getString(), getX() + 17, getY() + 6, active ? 0xFFFFFF : 0x808080, 0.62F);
         }
 

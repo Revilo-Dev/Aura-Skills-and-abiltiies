@@ -1,13 +1,14 @@
 package net.revilodev.aura.skills;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 
 import java.util.EnumMap;
 import java.util.List;
 
-public final class PlayerSkills implements INBTSerializable<CompoundTag> {
+public final class PlayerSkills implements ValueIOSerializable {
     private static final int START_POINTS = 0;
 
     private int points = START_POINTS;
@@ -131,49 +132,71 @@ public final class PlayerSkills implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
-        CompoundTag root = new CompoundTag();
-        root.putInt("gp", points);
-        root.putBoolean("startingBookGiven", startingBookGiven);
+    public void serialize(ValueOutput output) {
+        output.putInt("gp", points);
+        output.putBoolean("startingBookGiven", startingBookGiven);
 
         // packed levels
-        CompoundTag l = new CompoundTag();
-        for (SkillId id : SkillId.values()) l.putInt(id.name(), level(id));
-
-        root.put("l", l);
-        return root;
+        ValueOutput levelsOutput = output.child("l");
+        for (SkillId id : SkillId.values()) levelsOutput.putInt(id.name(), level(id));
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+    public void deserialize(ValueInput input) {
         initDefaults();
-        if (nbt == null) return;
 
         // current format
-        if (nbt.contains("gp")) {
-            points = Math.max(0, nbt.getInt("gp"));
+        if (input.getInt("gp").isPresent()) {
+            points = Math.max(0, input.getIntOr("gp", 0));
 
         // legacy fallback
-        } else if (nbt.contains("p")) {
-            CompoundTag p = nbt.getCompound("p");
+        } else if (input.child("p").isPresent()) {
+            ValueInput p = input.childOrEmpty("p");
             int total = 0;
             for (SkillCategory c : SkillCategory.values()) {
-                if (p.contains(c.name())) total += Math.max(0, p.getInt(c.name()));
+                total += Math.max(0, p.getIntOr(c.name(), 0));
             }
             points = Math.max(0, total);
         }
 
-        if (nbt.contains("l")) {
-            CompoundTag l = nbt.getCompound("l");
+        if (input.child("l").isPresent()) {
+            ValueInput l = input.childOrEmpty("l");
             for (SkillId id : SkillId.values()) {
-                if (l.contains(id.name())) levels.put(id, Math.max(0, Math.min(id.maxLevel(), l.getInt(id.name()))));
+                levels.put(id, Math.max(0, Math.min(id.maxLevel(), l.getIntOr(id.name(), 0))));
             }
         }
 
-        if (nbt.contains("startingBookGiven")) {
-            startingBookGiven = nbt.getBoolean("startingBookGiven");
-        }
+        startingBookGiven = input.getBooleanOr("startingBookGiven", false);
 
+        modifiersDirty = true;
+    }
+
+    public CompoundTag serializeNBT() {
+        CompoundTag root = new CompoundTag();
+        root.putInt("gp", points);
+        root.putBoolean("startingBookGiven", startingBookGiven);
+        CompoundTag levelsTag = new CompoundTag();
+        for (SkillId id : SkillId.values()) levelsTag.putInt(id.name(), level(id));
+        root.put("l", levelsTag);
+        return root;
+    }
+
+    public void deserializeNBT(CompoundTag nbt) {
+        initDefaults();
+        if (nbt == null) return;
+        if (nbt.contains("gp")) {
+            points = Math.max(0, nbt.getIntOr("gp", 0));
+        } else if (nbt.contains("p")) {
+            CompoundTag p = nbt.getCompoundOrEmpty("p");
+            int total = 0;
+            for (SkillCategory c : SkillCategory.values()) total += Math.max(0, p.getIntOr(c.name(), 0));
+            points = Math.max(0, total);
+        }
+        if (nbt.contains("l")) {
+            CompoundTag levelsTag = nbt.getCompoundOrEmpty("l");
+            for (SkillId id : SkillId.values()) levels.put(id, Math.max(0, Math.min(id.maxLevel(), levelsTag.getIntOr(id.name(), 0))));
+        }
+        startingBookGiven = nbt.getBooleanOr("startingBookGiven", false);
         modifiersDirty = true;
     }
 

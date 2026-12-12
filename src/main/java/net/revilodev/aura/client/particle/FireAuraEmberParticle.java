@@ -5,9 +5,9 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
+
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.revilodev.aura.particle.FireAuraEffectSettings;
 import net.minecraft.util.Mth;
@@ -15,13 +15,13 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public final class FireAuraEmberParticle extends TextureSheetParticle {
+public final class FireAuraEmberParticle extends SingleQuadParticle {
     private static volatile FireAuraEffectSettings settings = FireAuraEffectSettings.DEFAULT;
     private final float initialAlpha;
 
     private FireAuraEmberParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed,
                                   SpriteSet sprites, Palette palette, Band band) {
-        super(level, x, y, z, xSpeed, ySpeed, zSpeed);
+        super(level, x, y, z, xSpeed, ySpeed, zSpeed, sprites.get(0, 1));
         FireAuraEffectSettings currentSettings = settings;
         FireAuraEffectSettings.EmberStyle style = palette.style(band, currentSettings);
         this.xd = xSpeed;
@@ -41,30 +41,30 @@ public final class FireAuraEmberParticle extends TextureSheetParticle {
         }
         this.setColor(red, green, blue);
         this.setAlpha(this.initialAlpha);
-        this.pickSprite(sprites);
+        this.setSpriteFromAge(sprites);
     }
 
     public static void applySettings(FireAuraEffectSettings settings) {
         FireAuraEmberParticle.settings = settings == null ? FireAuraEffectSettings.DEFAULT : settings;
     }
 
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
-    @Override
+
     public int getLightColor(float partialTick) {
         return 0xF000F0;
     }
 
-    @Override
+
     public void render(VertexConsumer buffer, Camera camera, float partialTick) {
         Quaternionf rotation = new Quaternionf();
         this.getFacingCameraMode().setRotation(rotation, camera, partialTick);
         if (this.roll != 0.0F) rotation.rotateZ(Mth.lerp(partialTick, this.oRoll, this.roll));
 
-        Vec3 cameraPosition = camera.getPosition();
+        Vec3 cameraPosition = camera.position();
         float x = (float) (Mth.lerp(partialTick, this.xo, this.x) - cameraPosition.x());
         float y = (float) (Mth.lerp(partialTick, this.yo, this.y) - cameraPosition.y());
         float z = (float) (Mth.lerp(partialTick, this.zo, this.z) - cameraPosition.z());
@@ -124,7 +124,7 @@ public final class FireAuraEmberParticle extends TextureSheetParticle {
 
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
-                                       double xSpeed, double ySpeed, double zSpeed) {
+                                       double xSpeed, double ySpeed, double zSpeed, net.minecraft.util.RandomSource random) {
             return new FireAuraEmberParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites, this.palette, this.band);
         }
     }
@@ -138,8 +138,8 @@ public final class FireAuraEmberParticle extends TextureSheetParticle {
 
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
-                                       double xSpeed, double ySpeed, double zSpeed) {
-            return delegate.createParticle(type, level, x, y, z, xSpeed, ySpeed, zSpeed);
+                                       double xSpeed, double ySpeed, double zSpeed, net.minecraft.util.RandomSource random) {
+            return delegate.createParticle(type, level, x, y, z, xSpeed, ySpeed, zSpeed, random);
         }
     }
 
@@ -152,8 +152,8 @@ public final class FireAuraEmberParticle extends TextureSheetParticle {
 
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
-                                       double xSpeed, double ySpeed, double zSpeed) {
-            return delegate.createParticle(type, level, x, y, z, xSpeed, ySpeed, zSpeed);
+                                       double xSpeed, double ySpeed, double zSpeed, net.minecraft.util.RandomSource random) {
+            return delegate.createParticle(type, level, x, y, z, xSpeed, ySpeed, zSpeed, random);
         }
     }
 
@@ -166,8 +166,8 @@ public final class FireAuraEmberParticle extends TextureSheetParticle {
 
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
-                                       double xSpeed, double ySpeed, double zSpeed) {
-            return delegate.createParticle(type, level, x, y, z, xSpeed, ySpeed, zSpeed);
+                                       double xSpeed, double ySpeed, double zSpeed, net.minecraft.util.RandomSource random) {
+            return delegate.createParticle(type, level, x, y, z, xSpeed, ySpeed, zSpeed, random);
         }
     }
 

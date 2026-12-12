@@ -1,7 +1,7 @@
 package net.revilodev.aura.stats;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import net.revilodev.aura.CodexMod;
@@ -12,8 +12,8 @@ import java.util.Map;
 
 // codex stats
 public final class CodexStats {
-    public static final ResourceLocation ABILITIES_USED = id("abilities_used");
-    private static final Map<AbilityId, ResourceLocation> ABILITY_USE_STATS = new EnumMap<>(AbilityId.class);
+    public static final Identifier ABILITIES_USED = id("abilities_used");
+    private static final Map<AbilityId, Identifier> ABILITY_USE_STATS = new EnumMap<>(AbilityId.class);
 
     static {
         for (AbilityId abilityId : AbilityId.values()) {
@@ -27,18 +27,18 @@ public final class CodexStats {
         modBus.addListener(CodexStats::onRegister);
     }
 
-    public static ResourceLocation abilityUse(AbilityId abilityId) {
+    public static Identifier abilityUse(AbilityId abilityId) {
         return ABILITY_USE_STATS.get(abilityId);
     }
 
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, path);
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, path);
     }
 
     private static void onRegister(RegisterEvent event) {
         event.register(Registries.CUSTOM_STAT, helper -> {
             helper.register(ABILITIES_USED, ABILITIES_USED);
-            for (ResourceLocation statId : ABILITY_USE_STATS.values()) {
+            for (Identifier statId : ABILITY_USE_STATS.values()) {
                 helper.register(statId, statId);
             }
         });

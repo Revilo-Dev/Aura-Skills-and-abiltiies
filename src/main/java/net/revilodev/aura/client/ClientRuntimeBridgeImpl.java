@@ -25,7 +25,7 @@ public final class ClientRuntimeBridgeImpl {
             return;
         }
 
-        mc.setScreen(new StandaloneSkillsBookScreen());
+        mc.gui.setScreen(new StandaloneSkillsBookScreen());
     }
 
     public static void afterSkillsSync() {

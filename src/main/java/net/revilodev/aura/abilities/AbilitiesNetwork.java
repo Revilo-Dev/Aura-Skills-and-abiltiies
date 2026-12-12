@@ -4,7 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -41,7 +41,7 @@ public final class AbilitiesNetwork {
 
     public static void syncTo(ServerPlayer player) {
         PlayerAbilities abilities = player.getData(AbilitiesAttachments.PLAYER_ABILITIES.get());
-        PacketDistributor.sendToPlayer(player, new AbilitiesSyncPayload(abilities.serializeNBT(player.level().registryAccess())));
+        PacketDistributor.sendToPlayer(player, new AbilitiesSyncPayload(abilities.serializeNBT()));
         PacketDistributor.sendToPlayer(player, new FireAuraEffectSyncPayload(FireAuraEffectConfig.settings()));
     }
 
@@ -56,7 +56,7 @@ public final class AbilitiesNetwork {
             PlayerAbilities abilities = player.getData(AbilitiesAttachments.PLAYER_ABILITIES.get());
             CompoundTag tag = payload.data();
             if (tag == null) tag = new CompoundTag();
-            abilities.deserializeNBT(player.level().registryAccess(), tag);
+            abilities.deserializeNBT(tag);
         });
     }
 
@@ -123,7 +123,7 @@ public final class AbilitiesNetwork {
 
     public record AbilitiesSyncPayload(CompoundTag data) implements CustomPacketPayload {
         public static final Type<AbilitiesSyncPayload> TYPE =
-                new Type<>(ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "abilities_sync"));
+                new Type<>(Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "abilities_sync"));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, AbilitiesSyncPayload> STREAM_CODEC =
                 StreamCodec.of(
@@ -142,7 +142,7 @@ public final class AbilitiesNetwork {
 
     public record AbilityActionPayload(int action, int abilityOrdinal) implements CustomPacketPayload {
         public static final Type<AbilityActionPayload> TYPE =
-                new Type<>(ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "ability_action"));
+                new Type<>(Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "ability_action"));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, AbilityActionPayload> STREAM_CODEC =
                 StreamCodec.of(
@@ -161,7 +161,7 @@ public final class AbilitiesNetwork {
 
     public record FireAuraEffectSyncPayload(FireAuraEffectSettings settings) implements CustomPacketPayload {
         public static final Type<FireAuraEffectSyncPayload> TYPE =
-                new Type<>(ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "fire_aura_effect_sync"));
+                new Type<>(Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "fire_aura_effect_sync"));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, FireAuraEffectSyncPayload> STREAM_CODEC =
                 StreamCodec.of(
@@ -220,7 +220,7 @@ public final class AbilitiesNetwork {
 
     public record AbilityUsePayload(int abilityOrdinal) implements CustomPacketPayload {
         public static final Type<AbilityUsePayload> TYPE =
-                new Type<>(ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "ability_use"));
+                new Type<>(Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "ability_use"));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, AbilityUsePayload> STREAM_CODEC =
                 StreamCodec.of((buf, msg) -> buf.writeVarInt(msg.abilityOrdinal), buf -> new AbilityUsePayload(buf.readVarInt()));
@@ -233,7 +233,7 @@ public final class AbilitiesNetwork {
 
     public record LeapBurstPayload() implements CustomPacketPayload {
         public static final Type<LeapBurstPayload> TYPE =
-                new Type<>(ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "leap_burst"));
+                new Type<>(Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "leap_burst"));
         public static final StreamCodec<RegistryFriendlyByteBuf, LeapBurstPayload> STREAM_CODEC =
                 StreamCodec.of((buf, msg) -> {}, buf -> new LeapBurstPayload());
 

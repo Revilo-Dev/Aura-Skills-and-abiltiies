@@ -1,14 +1,14 @@
 package net.revilodev.aura.client.skills;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.revilodev.aura.CodexMod;
 
 // three slice header
 public final class SkillPanelHeaderRenderer {
-    private static final ResourceLocation HEADER_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/3-slice-header.png");
+    private static final Identifier HEADER_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/3-slice-header.png");
 
     private static final int TEXTURE_WIDTH = 72;
     private static final int TEXTURE_HEIGHT = 10;
@@ -30,29 +30,29 @@ public final class SkillPanelHeaderRenderer {
         return Math.max((SLICE_WIDTH * 2) + 1, textWidth + HORIZONTAL_PADDING * 2);
     }
 
-    public static void draw(GuiGraphics gg, Font font, int x, int y, String text) {
+    public static void draw(GuiGraphicsExtractor gg, Font font, int x, int y, String text) {
         // center stretch area
         int width = width(font, text);
         int middleWidth = Math.max(0, width - (SLICE_WIDTH * 2));
 
-        gg.blit(HEADER_TEX, x, y, 0, 0, SLICE_WIDTH, TEXTURE_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        gg.blit(HEADER_TEX, x, y, SLICE_WIDTH, TEXTURE_HEIGHT, ((float)(0) / (TEXTURE_WIDTH)), ((float)(0) / (TEXTURE_HEIGHT)), ((float)((0) + (SLICE_WIDTH)) / (TEXTURE_WIDTH)), ((float)((0) + (TEXTURE_HEIGHT)) / (TEXTURE_HEIGHT)));
         if (middleWidth > 0) {
-            gg.pose().pushPose();
-            gg.pose().translate(x + SLICE_WIDTH, y, 0.0F);
-            gg.pose().scale(middleWidth / 66.0F, 1.0F, 1.0F);
-            gg.blit(HEADER_TEX, 0, 0, SLICE_WIDTH, 0, 66, TEXTURE_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
-            gg.pose().popPose();
+            gg.pose().pushMatrix();
+            gg.pose().translate(x + SLICE_WIDTH, y);
+            gg.pose().scale(middleWidth / 66.0F, 1.0F);
+            gg.blit(HEADER_TEX, 0, 0, 66, TEXTURE_HEIGHT, ((float)(SLICE_WIDTH) / (TEXTURE_WIDTH)), ((float)(0) / (TEXTURE_HEIGHT)), ((float)((SLICE_WIDTH) + (66)) / (TEXTURE_WIDTH)), ((float)((0) + (TEXTURE_HEIGHT)) / (TEXTURE_HEIGHT)));
+            gg.pose().popMatrix();
         }
-        gg.blit(HEADER_TEX, x + width - SLICE_WIDTH, y, TEXTURE_WIDTH - SLICE_WIDTH, 0, SLICE_WIDTH, TEXTURE_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        gg.blit(HEADER_TEX, x + width - SLICE_WIDTH, y, SLICE_WIDTH, TEXTURE_HEIGHT, ((float)(TEXTURE_WIDTH - SLICE_WIDTH) / (TEXTURE_WIDTH)), ((float)(0) / (TEXTURE_HEIGHT)), ((float)((TEXTURE_WIDTH - SLICE_WIDTH) + (SLICE_WIDTH)) / (TEXTURE_WIDTH)), ((float)((0) + (TEXTURE_HEIGHT)) / (TEXTURE_HEIGHT)));
 
         // scaled title
         int textX = x + HORIZONTAL_PADDING;
         int textY = y + TEXT_OFFSET_Y;
 
-        gg.pose().pushPose();
-        gg.pose().translate(textX, textY, 0.0F);
-        gg.pose().scale(TEXT_SCALE, TEXT_SCALE, 1.0F);
-        gg.drawString(font, text, 0, 0, TEXT_COLOR, false);
-        gg.pose().popPose();
+        gg.pose().pushMatrix();
+        gg.pose().translate(textX, textY);
+        gg.pose().scale(TEXT_SCALE, TEXT_SCALE);
+        gg.text(font, text, 0, 0, TEXT_COLOR, false);
+        gg.pose().popMatrix();
     }
 }

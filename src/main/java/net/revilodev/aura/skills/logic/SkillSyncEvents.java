@@ -81,7 +81,7 @@ public final class SkillSyncEvents {
         ItemStack stack = new ItemStack(ModItems.SKILLS_BOOK.get());
         boolean added = sp.getInventory().add(stack);
         if (!added && !stack.isEmpty()) {
-            sp.drop(stack, false);
+            sp.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
     }
 }

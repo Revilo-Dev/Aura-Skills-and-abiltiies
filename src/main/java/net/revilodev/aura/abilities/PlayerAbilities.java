@@ -1,17 +1,21 @@
 package net.revilodev.aura.abilities;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 
-public final class PlayerAbilities implements INBTSerializable<CompoundTag> {
+public final class PlayerAbilities implements ValueIOSerializable {
     private static final int RECENT_COUNT = 4;
+    public static final int MAX_SOULS = 100;
 
     private int points;
+    private int souls;
+    private int maxSouls = MAX_SOULS;
     private final EnumMap<AbilityId, Integer> ranks = new EnumMap<>(AbilityId.class);
     private final EnumMap<AbilityId, Integer> cooldowns = new EnumMap<>(AbilityId.class);
     private final EnumMap<AbilityId, Integer> switchCooldowns = new EnumMap<>(AbilityId.class);
@@ -25,6 +29,36 @@ public final class PlayerAbilities implements INBTSerializable<CompoundTag> {
 
     public int points() {
         return points;
+    }
+
+    public int souls() {
+        return souls;
+    }
+
+    public int maxSouls() {
+        return maxSouls;
+    }
+
+    public void addSouls(int amount) {
+        if (amount > 0) souls = Math.min(maxSouls, souls + amount);
+    }
+
+    public boolean consumeSouls(int amount) {
+        if (amount <= 0) return true;
+        if (souls < amount) return false;
+        souls -= amount;
+        return true;
+    }
+
+    public void setSouls(int amount) {
+        souls = Math.max(0, Math.min(maxSouls, amount));
+    }
+
+    public boolean setMaxSouls(int amount) {
+        int previous = maxSouls;
+        maxSouls = Math.max(MAX_SOULS, amount);
+        souls = Math.min(souls, maxSouls);
+        return previous != maxSouls;
     }
 
     public int rank(AbilityId id) {
@@ -241,6 +275,8 @@ public final class PlayerAbilities implements INBTSerializable<CompoundTag> {
 
     private void reset() {
         points = 0;
+        souls = 0;
+        maxSouls = MAX_SOULS;
         ranks.clear();
         cooldowns.clear();
         switchCooldowns.clear();
@@ -253,15 +289,16 @@ public final class PlayerAbilities implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
-        CompoundTag tag = new CompoundTag();
-        tag.putInt("points", points);
+    public void serialize(ValueOutput output) {
+        output.putInt("points", points);
+        output.putInt("souls", souls);
+        output.putInt("maxSouls", maxSouls);
 
         // main state buckets
-        CompoundTag ranksTag = new CompoundTag();
-        CompoundTag cooldownTag = new CompoundTag();
-        CompoundTag switchCooldownTag = new CompoundTag();
-        CompoundTag activeTag = new CompoundTag();
+        ValueOutput ranksTag = output.child("ranks");
+        ValueOutput cooldownTag = output.child("cooldowns");
+        ValueOutput switchCooldownTag = output.child("switchCooldowns");
+        ValueOutput activeTag = output.child("active");
         for (AbilityId id : AbilityId.values()) {
             ranksTag.putInt(id.name(), rank(id));
             int cooldown = cooldownTicks(id);
@@ -272,54 +309,42 @@ public final class PlayerAbilities implements INBTSerializable<CompoundTag> {
             if (active > 0) activeTag.putInt(id.name(), active);
         }
 
-        tag.put("ranks", ranksTag);
-        tag.put("cooldowns", cooldownTag);
-        tag.put("switchCooldowns", switchCooldownTag);
-        tag.put("active", activeTag);
-
         // ui state
-        CompoundTag recentTag = new CompoundTag();
-        CompoundTag selectedTag = new CompoundTag();
+        ValueOutput recentTag = output.child("recent");
+        ValueOutput selectedTag = output.child("selectedSpecializations");
         for (int i = 0; i < recent.size(); i++) {
             recentTag.putString("recent" + i, recent.get(i).name());
         }
         for (var entry : selectedSpecializations.entrySet()) {
             selectedTag.putString(entry.getKey().name(), entry.getValue().name());
         }
-        tag.put("recent", recentTag);
-        tag.put("selectedSpecializations", selectedTag);
-        return tag;
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+    public void deserialize(ValueInput input) {
         reset();
-        if (nbt == null) return;
-        points = Math.max(0, nbt.getInt("points"));
+        points = Math.max(0, input.getIntOr("points", 0));
+        maxSouls = Math.max(MAX_SOULS, input.getIntOr("maxSouls", MAX_SOULS));
+        souls = Math.max(0, Math.min(maxSouls, input.getIntOr("souls", 0)));
 
         // restore saved maps
-        CompoundTag ranksTag = nbt.getCompound("ranks");
-        CompoundTag cooldownTag = nbt.getCompound("cooldowns");
-        CompoundTag switchCooldownTag = nbt.getCompound("switchCooldowns");
-        CompoundTag activeTag = nbt.getCompound("active");
-        CompoundTag recentTag = nbt.getCompound("recent");
-        CompoundTag selectedTag = nbt.getCompound("selectedSpecializations");
+        ValueInput ranksTag = input.childOrEmpty("ranks");
+        ValueInput cooldownTag = input.childOrEmpty("cooldowns");
+        ValueInput switchCooldownTag = input.childOrEmpty("switchCooldowns");
+        ValueInput activeTag = input.childOrEmpty("active");
+        ValueInput recentTag = input.childOrEmpty("recent");
+        ValueInput selectedTag = input.childOrEmpty("selectedSpecializations");
         for (AbilityId id : AbilityId.values()) {
-            if (ranksTag.contains(id.name())) {
-                ranks.put(id, Math.max(0, Math.min(id.maxRank(), ranksTag.getInt(id.name()))));
-            }
-            if (cooldownTag.contains(id.name())) {
-                cooldowns.put(id, Math.max(0, cooldownTag.getInt(id.name())));
-            }
-            if (switchCooldownTag.contains(id.name())) {
-                switchCooldowns.put(id, Math.max(0, switchCooldownTag.getInt(id.name())));
-            }
-            if (activeTag.contains(id.name())) {
-                activeTicks.put(id, Math.max(0, activeTag.getInt(id.name())));
-            }
+            ranks.put(id, Math.max(0, Math.min(id.maxRank(), ranksTag.getIntOr(id.name(), 0))));
+            int cooldown = cooldownTag.getIntOr(id.name(), 0);
+            if (cooldown > 0) cooldowns.put(id, cooldown);
+            int switchCooldown = switchCooldownTag.getIntOr(id.name(), 0);
+            if (switchCooldown > 0) switchCooldowns.put(id, switchCooldown);
+            int active = activeTag.getIntOr(id.name(), 0);
+            if (active > 0) activeTicks.put(id, active);
         }
         for (int i = 0; i < RECENT_COUNT; i++) {
-            AbilityId id = parseAbility(recentTag.getString("recent" + i));
+            AbilityId id = parseAbility(recentTag.getStringOr("recent" + i, ""));
             boolean valid = id != null && (
                     (id.isSpecialization() && rank(id.core()) > 0)
                             || (id.isCore() && unlocked(id))
@@ -329,10 +354,71 @@ public final class PlayerAbilities implements INBTSerializable<CompoundTag> {
             }
         }
         for (AbilityElement element : AbilityElement.values()) {
-            AbilityId id = parseAbility(selectedTag.getString(element.name()));
+            AbilityId id = parseAbility(selectedTag.getStringOr(element.name(), ""));
             if (id != null && id.element() == element && rank(id.core()) > 0) {
                 selectedSpecializations.put(element, id);
             }
+        }
+        clearLockedSpecializations();
+    }
+
+    public CompoundTag serializeNBT() {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("points", points);
+        tag.putInt("souls", souls);
+        tag.putInt("maxSouls", maxSouls);
+        CompoundTag ranksTag = new CompoundTag();
+        CompoundTag cooldownTag = new CompoundTag();
+        CompoundTag switchCooldownTag = new CompoundTag();
+        CompoundTag activeTag = new CompoundTag();
+        for (AbilityId id : AbilityId.values()) {
+            ranksTag.putInt(id.name(), rank(id));
+            if (cooldownTicks(id) > 0) cooldownTag.putInt(id.name(), cooldownTicks(id));
+            if (switchCooldownTicks(id) > 0) switchCooldownTag.putInt(id.name(), switchCooldownTicks(id));
+            if (activeTicks(id) > 0) activeTag.putInt(id.name(), activeTicks(id));
+        }
+        tag.put("ranks", ranksTag);
+        tag.put("cooldowns", cooldownTag);
+        tag.put("switchCooldowns", switchCooldownTag);
+        tag.put("active", activeTag);
+        CompoundTag recentTag = new CompoundTag();
+        CompoundTag selectedTag = new CompoundTag();
+        for (int i = 0; i < recent.size(); i++) recentTag.putString("recent" + i, recent.get(i).name());
+        for (var entry : selectedSpecializations.entrySet()) selectedTag.putString(entry.getKey().name(), entry.getValue().name());
+        tag.put("recent", recentTag);
+        tag.put("selectedSpecializations", selectedTag);
+        return tag;
+    }
+
+    public void deserializeNBT(CompoundTag nbt) {
+        reset();
+        if (nbt == null) return;
+        points = Math.max(0, nbt.getIntOr("points", 0));
+        maxSouls = Math.max(MAX_SOULS, nbt.getIntOr("maxSouls", MAX_SOULS));
+        souls = Math.max(0, Math.min(maxSouls, nbt.getIntOr("souls", 0)));
+        CompoundTag ranksTag = nbt.getCompoundOrEmpty("ranks");
+        CompoundTag cooldownTag = nbt.getCompoundOrEmpty("cooldowns");
+        CompoundTag switchCooldownTag = nbt.getCompoundOrEmpty("switchCooldowns");
+        CompoundTag activeTag = nbt.getCompoundOrEmpty("active");
+        CompoundTag recentTag = nbt.getCompoundOrEmpty("recent");
+        CompoundTag selectedTag = nbt.getCompoundOrEmpty("selectedSpecializations");
+        for (AbilityId id : AbilityId.values()) {
+            ranks.put(id, Math.max(0, Math.min(id.maxRank(), ranksTag.getIntOr(id.name(), 0))));
+            int cooldown = cooldownTag.getIntOr(id.name(), 0);
+            if (cooldown > 0) cooldowns.put(id, cooldown);
+            int switchCooldown = switchCooldownTag.getIntOr(id.name(), 0);
+            if (switchCooldown > 0) switchCooldowns.put(id, switchCooldown);
+            int active = activeTag.getIntOr(id.name(), 0);
+            if (active > 0) activeTicks.put(id, active);
+        }
+        for (int i = 0; i < RECENT_COUNT; i++) {
+            AbilityId id = parseAbility(recentTag.getStringOr("recent" + i, ""));
+            boolean valid = id != null && ((id.isSpecialization() && rank(id.core()) > 0) || (id.isCore() && unlocked(id)));
+            if (valid && !recent.contains(id)) recent.add(id);
+        }
+        for (AbilityElement element : AbilityElement.values()) {
+            AbilityId id = parseAbility(selectedTag.getStringOr(element.name(), ""));
+            if (id != null && id.element() == element && rank(id.core()) > 0) selectedSpecializations.put(element, id);
         }
         clearLockedSpecializations();
     }

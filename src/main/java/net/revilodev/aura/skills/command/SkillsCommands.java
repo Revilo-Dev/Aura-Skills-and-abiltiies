@@ -41,7 +41,7 @@ public final class SkillsCommands {
     }
 
     private static void registerAll(CommandDispatcher<CommandSourceStack> d) {
-        var root = Commands.literal("skills").requires(s -> s.hasPermission(2));
+        var root = Commands.literal("skills").requires(s -> s.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
 
         root.then(Commands.literal("level")
                 .then(Commands.literal("up")

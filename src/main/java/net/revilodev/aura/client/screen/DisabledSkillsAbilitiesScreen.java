@@ -1,6 +1,6 @@
 package net.revilodev.aura.client.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -24,15 +24,15 @@ public final class DisabledSkillsAbilitiesScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
-        renderBackground(gg, mouseX, mouseY, partialTick);
-        gg.drawCenteredString(font, title, width / 2, 24, 0xFFFFFF);
-        gg.drawCenteredString(font, Component.translatable("gui.aura.disabled_skills_abilities.coming_soon"), width / 2, 54, 0xCFCFCF);
-        super.render(gg, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
+        extractBackground(gg, mouseX, mouseY, partialTick);
+        gg.centeredText(font, title, width / 2, 24, 0xFFFFFF);
+        gg.centeredText(font, Component.translatable("gui.aura.disabled_skills_abilities.coming_soon"), width / 2, 54, 0xCFCFCF);
+        super.extractRenderState(gg, mouseX, mouseY, partialTick);
     }
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 }

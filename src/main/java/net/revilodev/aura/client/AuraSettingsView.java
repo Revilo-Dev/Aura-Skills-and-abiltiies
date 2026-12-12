@@ -2,23 +2,23 @@ package net.revilodev.aura.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.revilodev.aura.CodexMod;
 
 import java.util.List;
 
 /** Boundless-style settings surface shared by the inventory and book screens. */
 public final class AuraSettingsView {
-    private static final ResourceLocation ROW_TEX = texture("textures/gui/sprites/settings_widget.png");
-    private static final ResourceLocation TAB_TEX = texture("textures/gui/sprites/tab.png");
-    private static final ResourceLocation TAB_SELECTED_TEX = texture("textures/gui/sprites/tab_selected.png");
-    private static final ResourceLocation UI_ICON = texture("textures/gui/icon/ui-icon.png");
-    private static final ResourceLocation FEATURES_ICON = texture("textures/gui/icon/features-icon.png");
-    private static final ResourceLocation STYLE_ICON = texture("textures/gui/icon/style-icon.png");
-    private static final ResourceLocation LEVEL_UP_ICON = texture("textures/gui/skills.png");
-    private static final ResourceLocation ABILITIES_ICON = texture("textures/gui/abilities.png");
+    private static final Identifier ROW_TEX = texture("textures/gui/sprites/settings_widget.png");
+    private static final Identifier TAB_TEX = texture("textures/gui/sprites/tab.png");
+    private static final Identifier TAB_SELECTED_TEX = texture("textures/gui/sprites/tab_selected.png");
+    private static final Identifier UI_ICON = texture("textures/gui/icon/ui-icon.png");
+    private static final Identifier FEATURES_ICON = texture("textures/gui/icon/features-icon.png");
+    private static final Identifier STYLE_ICON = texture("textures/gui/icon/style-icon.png");
+    private static final Identifier LEVEL_UP_ICON = texture("textures/gui/skills.png");
+    private static final Identifier ABILITIES_ICON = texture("textures/gui/abilities.png");
 
     private static final int PANEL_W = 147;
     private static final int PANEL_H = 166;
@@ -49,7 +49,7 @@ public final class AuraSettingsView {
         return category.title();
     }
 
-    public void render(GuiGraphics graphics, int panelX, int panelY, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor graphics, int panelX, int panelY, int mouseX, int mouseY) {
         int contentX = panelX + CONTENT_X;
         int contentY = panelY + CONTENT_Y;
         int bottom = contentY + CONTENT_H;
@@ -71,11 +71,11 @@ public final class AuraSettingsView {
             int tabX = panelX - 31;
             int tabY = panelY + TAB_START_Y + index * (TAB_H + TAB_GAP);
             boolean selected = category == tab;
-            int renderX = tabX + 1 - (selected ? 1 : 0);
-            graphics.blit(selected ? TAB_SELECTED_TEX : TAB_TEX, renderX, tabY, 0, 0, TAB_W, TAB_H, TAB_W, TAB_H);
-            ResourceLocation icon = iconFor(tab);
+            int renderX = tabX + 1 - (selected ? 2 : 0);
+            graphics.blit(selected ? TAB_SELECTED_TEX : TAB_TEX, renderX, tabY, TAB_W, TAB_H, ((float)(0) / (TAB_W)), ((float)(0) / (TAB_H)), ((float)((0) + (TAB_W)) / (TAB_W)), ((float)((0) + (TAB_H)) / (TAB_H)));
+            Identifier icon = iconFor(tab);
             int iconSize = 16;
-            graphics.blit(icon, renderX + (TAB_W - iconSize) / 2, tabY + (TAB_H - iconSize) / 2, 0, 0, iconSize, iconSize, iconSize, iconSize);
+            graphics.blit(icon, renderX + (TAB_W - iconSize) / 2, tabY + (TAB_H - iconSize) / 2, iconSize, iconSize, ((float)(0) / (iconSize)), ((float)(0) / (iconSize)), ((float)((0) + (iconSize)) / (iconSize)), ((float)((0) + (iconSize)) / (iconSize)));
             if (mouseX >= tabX && mouseX < tabX + TAB_W && mouseY >= tabY && mouseY < tabY + TAB_H) pendingTooltip = tab.title();
         }
 
@@ -83,12 +83,12 @@ public final class AuraSettingsView {
     }
 
     /** Render last, outside the viewport scissor and above the containing screen's widgets. */
-    public void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    public void renderTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (pendingTooltip == null) return;
-        graphics.pose().pushPose();
-        graphics.pose().translate(0.0F, 0.0F, 1000.0F);
-        graphics.renderTooltip(Minecraft.getInstance().font, pendingTooltip, mouseX, mouseY);
-        graphics.pose().popPose();
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(0.0F, 0.0F);
+        graphics.setTooltipForNextFrame(Minecraft.getInstance().font, pendingTooltip, mouseX, mouseY);
+        graphics.pose().popMatrix();
     }
 
     public boolean mouseClicked(int panelX, int panelY, double mouseX, double mouseY, int button) {
@@ -179,7 +179,7 @@ public final class AuraSettingsView {
         return Math.max(12, CONTENT_H * CONTENT_H / Math.max(CONTENT_H, contentHeight()));
     }
 
-    private void renderScrollbar(GuiGraphics graphics, int contentX, int contentY) {
+    private void renderScrollbar(GuiGraphicsExtractor graphics, int contentX, int contentY) {
         int max = maxScroll();
         if (max <= 0) return;
         int thumbH = thumbHeight();
@@ -187,13 +187,13 @@ public final class AuraSettingsView {
         graphics.fill(contentX + CONTENT_W + 4, thumbY, contentX + CONTENT_W + 6, thumbY + thumbH, 0xFF909090);
     }
 
-    private void renderRow(GuiGraphics graphics, AuraBookSettingsModel.Row row, int x, int y, boolean hovered) {
+    private void renderRow(GuiGraphicsExtractor graphics, AuraBookSettingsModel.Row row, int x, int y, boolean hovered) {
         boolean plainSection = row.style() == AuraBookSettingsModel.RowStyle.PLAIN_SECTION;
         if (!plainSection) {
-            RenderSystem.enableBlend();
-            if (hovered) RenderSystem.setShaderColor(1.1F, 1.1F, 1.1F, 1.0F);
-            graphics.blit(ROW_TEX, x, y, 0, 0, CONTENT_W, ROW_H, CONTENT_W, ROW_H);
-            if (hovered) RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
+            if (hovered) { }
+            graphics.blit(ROW_TEX, x, y, CONTENT_W, ROW_H, ((float)(0) / (CONTENT_W)), ((float)(0) / (ROW_H)), ((float)((0) + (CONTENT_W)) / (CONTENT_W)), ((float)((0) + (ROW_H)) / (ROW_H)));
+            if (hovered) { }
         }
 
         var font = Minecraft.getInstance().font;
@@ -205,7 +205,7 @@ public final class AuraSettingsView {
         int labelX = x + 7;
         if (row.icon() != null) {
             int iconSize = 16;
-            graphics.blit(row.icon(), labelX, y + (ROW_H - iconSize) / 2, 0, 0, iconSize, iconSize, 16, 16);
+            graphics.blit(row.icon(), labelX, y + (ROW_H - iconSize) / 2, iconSize, iconSize, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (iconSize)) / (16)), ((float)((0) + (iconSize)) / (16)));
             labelX += iconSize + 3;
         }
         int maxLabelWidth = valueX - labelX + 9;
@@ -216,21 +216,21 @@ public final class AuraSettingsView {
         drawScaled(graphics, value, 0.72F, valueX, y + 7, 0xA0C8FF);
     }
 
-    private static void drawScaled(GuiGraphics graphics, String text, float scale, int x, int y, int color) {
+    private static void drawScaled(GuiGraphicsExtractor graphics, String text, float scale, int x, int y, int color) {
         drawScaled(graphics, text, scale, x, y, color, false);
     }
 
-    private static void drawScaled(GuiGraphics graphics, String text, float scale, int x, int y, int color, boolean bold) {
+    private static void drawScaled(GuiGraphicsExtractor graphics, String text, float scale, int x, int y, int color, boolean bold) {
         if (text == null || text.isEmpty()) return;
-        graphics.pose().pushPose();
-        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.pose().pushMatrix();
+        graphics.pose().scale(scale, scale);
         float inverse = 1.0F / scale;
-        graphics.drawString(Minecraft.getInstance().font, text, (int) (x * inverse), (int) (y * inverse), color, false);
-        if (bold) graphics.drawString(Minecraft.getInstance().font, text, (int) (x * inverse) + 1, (int) (y * inverse), color, false);
-        graphics.pose().popPose();
+        graphics.text(Minecraft.getInstance().font, text, (int) (x * inverse), (int) (y * inverse), color, false);
+        if (bold) graphics.text(Minecraft.getInstance().font, text, (int) (x * inverse) + 1, (int) (y * inverse), color, false);
+        graphics.pose().popMatrix();
     }
 
-    private static ResourceLocation iconFor(AuraBookSettingsModel.SettingsCategory category) {
+    private static Identifier iconFor(AuraBookSettingsModel.SettingsCategory category) {
         return switch (category) {
             case UI -> UI_ICON;
             case FEATURES -> FEATURES_ICON;
@@ -240,7 +240,7 @@ public final class AuraSettingsView {
         };
     }
 
-    private static ResourceLocation texture(String path) {
-        return ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, path);
+    private static Identifier texture(String path) {
+        return Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, path);
     }
 }

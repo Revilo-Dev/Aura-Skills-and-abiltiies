@@ -1,7 +1,8 @@
 package net.revilodev.aura.effect;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.InstantenousMobEffect;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.InstantaneousMobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,19 +11,19 @@ import net.revilodev.aura.abilities.logic.AbilitySyncEvents;
 
 import javax.annotation.Nullable;
 
-public final class CooldownResetEffect extends InstantenousMobEffect {
+public final class CooldownResetEffect extends InstantaneousMobEffect {
     public CooldownResetEffect() {
         super(MobEffectCategory.BENEFICIAL, 0xC4A5FF);
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
         resetCooldowns(entity);
         return true;
     }
 
     @Override
-    public void applyInstantenousEffect(@Nullable Entity source, @Nullable Entity indirectSource, LivingEntity entity, int amplifier, double health) {
+    public void applyInstantaneousEffect(ServerLevel level, @Nullable Entity source, @Nullable Entity indirectSource, LivingEntity entity, int amplifier, double health) {
         resetCooldowns(entity);
     }
 

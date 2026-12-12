@@ -3,6 +3,7 @@ package net.revilodev.aura.effect;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.level.ServerLevel;
 
 public final class ToxinEffect extends MobEffect {
     public ToxinEffect() {
@@ -10,7 +11,7 @@ public final class ToxinEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
         entity.hurt(entity.damageSources().magic(), 2.0F + amplifier);
         return true;
     }

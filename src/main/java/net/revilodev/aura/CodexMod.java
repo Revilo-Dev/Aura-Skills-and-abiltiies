@@ -20,6 +20,8 @@ import net.revilodev.aura.skills.SkillConfig;
 import net.revilodev.aura.skills.SkillsEvents;
 import net.revilodev.aura.skills.SkillsNetwork;
 import net.revilodev.aura.stats.CodexStats;
+import net.revilodev.aura.soul.SoulEvents;
+import net.revilodev.aura.soul.SoulsCommands;
 
 @Mod(CodexMod.MOD_ID)
 public final class CodexMod {
@@ -36,9 +38,9 @@ public final class CodexMod {
         CodexStats.register(modBus);
 
         // server configs
-        container.registerConfig(ModConfig.Type.SERVER, SkillConfig.SPEC);
-        container.registerConfig(ModConfig.Type.SERVER, AbilityConfig.SPEC, MOD_ID + "-abilities-server.toml");
-        container.registerConfig(ModConfig.Type.SERVER, FireAuraEffectConfig.SPEC, MOD_ID + "-effects-server.toml");
+        container.registerConfig(ModConfig.Type.SYNCED, SkillConfig.SPEC);
+        container.registerConfig(ModConfig.Type.SYNCED, AbilityConfig.SPEC, MOD_ID + "-abilities-server.toml");
+        container.registerConfig(ModConfig.Type.SYNCED, FireAuraEffectConfig.SPEC, MOD_ID + "-effects-server.toml");
         modBus.addListener(AbilityConfig::onConfigLoading);
         modBus.addListener(AbilityConfig::onConfigReloading);
         modBus.addListener(FireAuraEffectConfig::onConfigLoading);
@@ -56,5 +58,7 @@ public final class CodexMod {
 
         SkillsEvents.register();
         AbilitiesEvents.register();
+        SoulEvents.register();
+        SoulsCommands.register();
     }
 }

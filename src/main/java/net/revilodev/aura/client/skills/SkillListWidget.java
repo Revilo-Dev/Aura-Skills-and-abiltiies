@@ -3,12 +3,12 @@ package net.revilodev.aura.client.skills;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.api.distmarker.Dist;
@@ -29,28 +29,28 @@ import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
 public final class SkillListWidget extends AbstractWidget {
-    private static final ResourceLocation WIDGET_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget.png");
-    private static final ResourceLocation WIDGET_HOVER_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-hovered.png");
-    private static final ResourceLocation WIDGET_DISABLED_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-disabled.png");
-    private static final ResourceLocation WIDGET_DISABLED_HOVER_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-disabled-hovered.png");
-    private static final ResourceLocation WIDGET_PRIMARY_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-primary.png");
-    private static final ResourceLocation WIDGET_PRIMARY_DISABLED_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-primary-disabled.png");
-    private static final ResourceLocation WIDGET_PRIMARY_HOVER_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget_primary-hovered.png");
-    private static final ResourceLocation WIDGET_MAX_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-max.png");
-    private static final ResourceLocation LINK_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/link.png");
-    private static final ResourceLocation LINK_DISABLED_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/link-disabled.png");
-    private static final ResourceLocation SKILL_ORB_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/icon/skill_orb.png");
+    private static final Identifier WIDGET_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget.png");
+    private static final Identifier WIDGET_HOVER_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-hovered.png");
+    private static final Identifier WIDGET_DISABLED_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-disabled.png");
+    private static final Identifier WIDGET_DISABLED_HOVER_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-disabled-hovered.png");
+    private static final Identifier WIDGET_PRIMARY_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-primary.png");
+    private static final Identifier WIDGET_PRIMARY_DISABLED_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-primary-disabled.png");
+    private static final Identifier WIDGET_PRIMARY_HOVER_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget_primary-hovered.png");
+    private static final Identifier WIDGET_MAX_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skill_widget-max.png");
+    private static final Identifier LINK_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/link.png");
+    private static final Identifier LINK_DISABLED_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/link-disabled.png");
+    private static final Identifier SKILL_ORB_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/icon/skill_orb.png");
 
     public static final int HEADER_HEIGHT = 11;
     public static final int CELL_SIZE = 23;
@@ -133,8 +133,8 @@ public final class SkillListWidget extends AbstractWidget {
         return HEADER_HEIGHT + gridHeight();
     }
 
-    @Override
-    protected void renderWidget(GuiGraphics gg, int mouseX, int mouseY, float pt) {
+
+    protected void extractWidgetRenderState(GuiGraphicsExtractor gg, int mouseX, int mouseY, float pt) {
         if (!visible || mc.player == null) return;
         reloadSkills();
         PlayerSkills ps = mc.player.getData(SkillsAttachments.PLAYER_SKILLS.get());
@@ -153,7 +153,7 @@ public final class SkillListWidget extends AbstractWidget {
         }
 
         int top = getY() + HEADER_HEIGHT;
-        RenderSystem.enableBlend();
+
         gg.enableScissor(getX(), top, getX() + width, getY() + height);
 
         // parent links
@@ -162,10 +162,10 @@ public final class SkillListWidget extends AbstractWidget {
 
             int x = getX() + node.col * (CELL_SIZE + GAP);
             int y = top + node.row * (CELL_SIZE + GAP);
-            ResourceLocation tex = ps.canUnlock(node.def.id()) ? LINK_TEX : LINK_DISABLED_TEX;
+            Identifier tex = ps.canUnlock(node.def.id()) ? LINK_TEX : LINK_DISABLED_TEX;
             int linkX = x + (CELL_SIZE - LINK_WIDTH) / 2;
             int linkY = y - ((LINK_HEIGHT - GAP) / 2);
-            gg.blit(tex, linkX, linkY, 0, 0, LINK_WIDTH, LINK_HEIGHT, LINK_WIDTH, LINK_HEIGHT);
+            gg.blit(tex, linkX, linkY, LINK_WIDTH, LINK_HEIGHT, ((float)(0) / (LINK_WIDTH)), ((float)(0) / (LINK_HEIGHT)), ((float)((0) + (LINK_WIDTH)) / (LINK_WIDTH)), ((float)((0) + (LINK_HEIGHT)) / (LINK_HEIGHT)));
         }
 
         for (Node node : nodes) {
@@ -180,7 +180,7 @@ public final class SkillListWidget extends AbstractWidget {
 
             boolean unlocked = def.primary() || ps.canUnlock(def.id());
             boolean configEnabled = AuraClientConfig.skillEnabled(def.id());
-            ResourceLocation tex;
+            Identifier tex;
             if (!configEnabled) {
                 tex = hovered ? WIDGET_DISABLED_HOVER_TEX : WIDGET_DISABLED_TEX;
             } else if (def.primary() && !learned) {
@@ -197,14 +197,14 @@ public final class SkillListWidget extends AbstractWidget {
             int shakeX = hovered && def.id() == rejectedSkill && mc.player.tickCount < unavailableClickShakeUntil
                     ? (int) Math.round(Math.sin(mc.player.tickCount * 1.8D)) : 0;
             float hoverScale = hovered ? 1.05F : 1.0F;
-            gg.pose().pushPose();
-            gg.pose().translate(x + CELL_SIZE / 2.0F + shakeX, y + CELL_SIZE / 2.0F, 0.0F);
-            gg.pose().scale(hoverScale, hoverScale, 1.0F);
+            gg.pose().pushMatrix();
+            gg.pose().translate(x + CELL_SIZE / 2.0F + shakeX, y + CELL_SIZE / 2.0F);
+            gg.pose().scale(hoverScale, hoverScale);
             drawScaledTile(gg, tex, -CELL_SIZE / 2, -CELL_SIZE / 2, CELL_SIZE, CELL_SIZE);
             int iconX = -ICON_SIZE / 2;
             int iconY = -ICON_SIZE / 2;
-            gg.blit(def.icon(), iconX, iconY, 0, 0, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
-            gg.pose().popPose();
+            gg.blit(def.icon(), iconX, iconY, ICON_SIZE, ICON_SIZE, ((float)(0) / (ICON_SIZE)), ((float)(0) / (ICON_SIZE)), ((float)((0) + (ICON_SIZE)) / (ICON_SIZE)), ((float)((0) + (ICON_SIZE)) / (ICON_SIZE)));
+            gg.pose().popMatrix();
             if (hovered) {
                 currentHoveredSkill = def.id();
                 Component name = Component.literal(def.title()).withStyle(def.primary() ? ChatFormatting.GOLD : ChatFormatting.WHITE);
@@ -221,11 +221,11 @@ public final class SkillListWidget extends AbstractWidget {
         hoveredSkill = currentHoveredSkill;
         gg.disableScissor();
         if (hoveredTooltip != null) {
-            gg.pose().pushPose();
-            gg.pose().translate(0.0F, 0.0F, 500.0F);
-            gg.renderTooltip(mc.font, hoveredTooltip, java.util.Optional.empty(), mouseX,
+            gg.pose().pushMatrix();
+            gg.pose().translate(0.0F, 0.0F);
+            gg.setTooltipForNextFrame(mc.font, hoveredTooltip, java.util.Optional.empty(), mouseX,
                     raisedTooltipY(hoveredTooltip, mouseY, getY() + height));
-            gg.pose().popPose();
+            gg.pose().popMatrix();
         }
     }
 
@@ -240,7 +240,6 @@ public final class SkillListWidget extends AbstractWidget {
         return Math.max(4, Math.min(requestedY, cutoffBottom - height - 4));
     }
 
-    @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (!visible || !active || (button != 0 && button != 1) || !isMouseOver(mx, my) || mc.player == null) return false;
         Node node = nodeAt(mx, my);
@@ -262,9 +261,10 @@ public final class SkillListWidget extends AbstractWidget {
         if (!AuraClientConfig.skillEnabled(node.def.id())) return true;
         if (CodexAttributes.isAbilitySkillEditLocked(mc.player)) return true;
         if (button == 0) {
-            PacketDistributor.sendToServer(new SkillsNetwork.SkillActionPayload(node.def.id().ordinal(), true));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new SkillsNetwork.SkillActionPayload(node.def.id().ordinal(), true));
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENCHANTMENT_TABLE_USE, 0.8F));
         } else if (button == 1) {
-            PacketDistributor.sendToServer(new SkillsNetwork.SkillActionPayload(node.def.id().ordinal(), false));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new SkillsNetwork.SkillActionPayload(node.def.id().ordinal(), false));
         }
         return true;
     }
@@ -275,7 +275,6 @@ public final class SkillListWidget extends AbstractWidget {
         mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ITEM_PICKUP, 0.002F, 1.15F));
     }
 
-    @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         return false;
     }
@@ -311,28 +310,28 @@ public final class SkillListWidget extends AbstractWidget {
         return x + CELL_SIZE > left && x < right && y + CELL_SIZE > top && y < bottom;
     }
 
-    private void drawScaledTile(GuiGraphics gg, ResourceLocation tex, int x, int y, int w, int h) {
-        gg.pose().pushPose();
-        gg.pose().translate(x, y, 0.0F);
-        gg.pose().scale(w / 26.0F, h / 26.0F, 1.0F);
-        gg.blit(tex, 0, 0, 0, 0, 26, 26, 26, 26);
-        gg.pose().popPose();
+    private void drawScaledTile(GuiGraphicsExtractor gg, Identifier tex, int x, int y, int w, int h) {
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(w / 26.0F, h / 26.0F);
+        gg.blit(tex, 0, 0, 26, 26, ((float)(0) / (26)), ((float)(0) / (26)), ((float)((0) + (26)) / (26)), ((float)((0) + (26)) / (26)));
+        gg.pose().popMatrix();
     }
 
-    private void drawScaledIcon(GuiGraphics gg, ResourceLocation tex, int x, int y, int size) {
-        gg.pose().pushPose();
-        gg.pose().translate(x, y, 0.0F);
-        gg.pose().scale(size / 16.0F, size / 16.0F, 1.0F);
-        gg.blit(tex, 0, 0, 0, 0, 16, 16, 16, 16);
-        gg.pose().popPose();
+    private void drawScaledIcon(GuiGraphicsExtractor gg, Identifier tex, int x, int y, int size) {
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(size / 16.0F, size / 16.0F);
+        gg.blit(tex, 0, 0, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
+        gg.pose().popMatrix();
     }
 
-    private void drawScaledText(GuiGraphics gg, String text, int x, int y, int color, float scale) {
-        gg.pose().pushPose();
-        gg.pose().translate(x, y, 0.0F);
-        gg.pose().scale(scale, scale, 1.0F);
-        gg.drawString(mc.font, text, 0, 0, color, false);
-        gg.pose().popPose();
+    private void drawScaledText(GuiGraphicsExtractor gg, String text, int x, int y, int color, float scale) {
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(scale, scale);
+        gg.text(mc.font, text, 0, 0, color, false);
+        gg.pose().popMatrix();
     }
 
     private record Node(SkillDefinition def, int col, int row) {}

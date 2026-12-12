@@ -5,7 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -39,7 +39,7 @@ public final class SkillsNetwork {
 
     public static void syncTo(ServerPlayer player) {
         PlayerSkills skills = player.getData(SkillsAttachments.PLAYER_SKILLS.get());
-        CompoundTag tag = skills.serializeNBT(player.level().registryAccess());
+        CompoundTag tag = skills.serializeNBT();
         PacketDistributor.sendToPlayer(player, new SkillsSyncPayload(tag));
     }
 
@@ -60,7 +60,7 @@ public final class SkillsNetwork {
             CompoundTag tag = payload.data();
             if (tag == null) tag = new CompoundTag();
 
-            skills.deserializeNBT(player.level().registryAccess(), tag);
+            skills.deserializeNBT(tag);
 
             if (player.level().isClientSide()) ClientRuntimeBridge.afterSkillsSync();
         });
@@ -99,7 +99,7 @@ public final class SkillsNetwork {
 
     public record SkillsSyncPayload(CompoundTag data) implements CustomPacketPayload {
         public static final Type<SkillsSyncPayload> TYPE =
-                new Type<>(ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "skills_sync"));
+                new Type<>(Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "skills_sync"));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, SkillsSyncPayload> STREAM_CODEC =
                 StreamCodec.of(
@@ -116,7 +116,7 @@ public final class SkillsNetwork {
     // Used by SkillDetailsPanel (client -> server)
     public record SkillActionPayload(int skillOrdinal, boolean upgrade) implements CustomPacketPayload {
         public static final Type<SkillActionPayload> TYPE =
-                new Type<>(ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_action"));
+                new Type<>(Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_action"));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, SkillActionPayload> STREAM_CODEC =
                 StreamCodec.of(
@@ -133,7 +133,7 @@ public final class SkillsNetwork {
     // Used by SkillsBookItem (server -> client)
     public record OpenSkillsBookPayload() implements CustomPacketPayload {
         public static final Type<OpenSkillsBookPayload> TYPE =
-                new Type<>(ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "open_skills_book"));
+                new Type<>(Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "open_skills_book"));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, OpenSkillsBookPayload> STREAM_CODEC =
                 StreamCodec.of((buf, msg) -> {}, buf -> new OpenSkillsBookPayload());
@@ -143,7 +143,7 @@ public final class SkillsNetwork {
 
     public record LevelUpToastPayload(int oldLevel, int newLevel, int skillPointsGained, int abilityPointsGained) implements CustomPacketPayload {
         public static final Type<LevelUpToastPayload> TYPE =
-                new Type<>(ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "level_up_toast"));
+                new Type<>(Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "level_up_toast"));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, LevelUpToastPayload> STREAM_CODEC =
                 StreamCodec.of(

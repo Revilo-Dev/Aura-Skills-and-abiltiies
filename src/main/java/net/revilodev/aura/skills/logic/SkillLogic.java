@@ -1,6 +1,6 @@
 package net.revilodev.aura.skills.logic;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -24,14 +24,14 @@ import java.util.UUID;
 public final class SkillLogic {
     private SkillLogic() {}
 
-    private static final ResourceLocation MOD_MAX_HEALTH = ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_health_boost");
-    private static final ResourceLocation MOD_ATTACK_DAMAGE = ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_strength");
-    private static final ResourceLocation MOD_MOVEMENT_SPEED = ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_agility");
-    private static final ResourceLocation MOD_KB_RES = ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_knockback_res");
-    private static final ResourceLocation MOD_LUCK = ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_luck");
-    private static final ResourceLocation MOD_ATTACK_SPEED = ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_attack_speed");
-    private static final ResourceLocation MOD_SWIMMING_SPEED = ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_swimming_speed");
-    private static final ResourceLocation MOD_LUCK_OF_THE_SEA = ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_luck_of_the_sea");
+    private static final Identifier MOD_MAX_HEALTH = Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_health_boost");
+    private static final Identifier MOD_ATTACK_DAMAGE = Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_strength");
+    private static final Identifier MOD_MOVEMENT_SPEED = Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_agility");
+    private static final Identifier MOD_KB_RES = Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_knockback_res");
+    private static final Identifier MOD_LUCK = Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_luck");
+    private static final Identifier MOD_ATTACK_SPEED = Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_attack_speed");
+    private static final Identifier MOD_SWIMMING_SPEED = Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_swimming_speed");
+    private static final Identifier MOD_LUCK_OF_THE_SEA = Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "skill_luck_of_the_sea");
     private static final Map<UUID, Streak> COMBAT_STREAK = new HashMap<>();
     private static final int COMBAT_WINDOW_TICKS = 200;
 
@@ -133,7 +133,7 @@ public final class SkillLogic {
         int jump = effectiveLevel(player, skills, SkillId.LEAPING);
         if (jump > 0) {
             int amp = Math.max(0, Math.min(4, (int) Math.floor(SkillBalance.leapingBonus(jump))));
-            addIfStronger(player, new MobEffectInstance(MobEffects.JUMP, 220, amp, true, false, false));
+            addIfStronger(player, new MobEffectInstance(MobEffects.JUMP_BOOST, 220, amp, true, false, false));
         }
 
         clampToMaxHealth(player);
@@ -148,7 +148,7 @@ public final class SkillLogic {
         if (cur == null || cur.getAmplifier() < inst.getAmplifier() || cur.getDuration() < 40) player.addEffect(inst);
     }
 
-    private static void applyModifier(ServerPlayer p, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr, ResourceLocation id, double amount, AttributeModifier.Operation op) {
+    private static void applyModifier(ServerPlayer p, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr, Identifier id, double amount, AttributeModifier.Operation op) {
         AttributeInstance inst = p.getAttribute(attr);
         if (inst == null) return;
         AttributeModifier existing = inst.getModifier(id);

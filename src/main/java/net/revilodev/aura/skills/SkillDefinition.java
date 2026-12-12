@@ -1,7 +1,7 @@
 package net.revilodev.aura.skills;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 import java.util.Optional;
@@ -12,7 +12,7 @@ public record SkillDefinition(
         boolean primary,
         SkillId parent,
         String title,
-        ResourceLocation icon,
+        Identifier icon,
         String description,
         int defaultMaxLevel
 ) {

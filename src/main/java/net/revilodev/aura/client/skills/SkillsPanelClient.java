@@ -1,7 +1,7 @@
 package net.revilodev.aura.client.skills;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -10,7 +10,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -60,28 +60,31 @@ import java.util.function.Supplier;
 @OnlyIn(Dist.CLIENT)
 // manages the skills panel
 public final class SkillsPanelClient {
-    private static final ResourceLocation BTN_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skills_button.png");
-    private static final ResourceLocation BTN_TEX_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skills_button_hovered.png");
-    private static final ResourceLocation PANEL_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/skills_panel.png");
-    private static final ResourceLocation PLAYER_TAB_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-player.png");
-    private static final ResourceLocation PLAYER_TAB_TEX_PULLED =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-player-pulled.png");
-    private static final ResourceLocation PLAYER_TAB_TEX_SELECTED =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-player-selected.png");
-    private static final ResourceLocation SETTINGS_TAB_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-settings.png");
-    private static final ResourceLocation SETTINGS_TAB_TEX_PULLED =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-settings-pulled.png");
-    private static final ResourceLocation SETTINGS_TAB_TEX_PULLED_ALT =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-settings-selected.png");
-    private static final ResourceLocation SKILL_ORB_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/icon/skill_orb.png");
-    private static final ResourceLocation ABILITY_ORB_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/icon/ability_orb.png");
+    private static final int LEVEL_BAR_WIDTH = 95;
+    private static final int LEVEL_BAR_TEXTURE_WIDTH = 95;
+    private static final int LEVEL_BAR_HEIGHT = 5;
+    private static final Identifier BTN_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skills_button.png");
+    private static final Identifier BTN_TEX_HOVER =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/skills_button_hovered.png");
+    private static final Identifier PANEL_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/skills_panel.png");
+    private static final Identifier PLAYER_TAB_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-player.png");
+    private static final Identifier PLAYER_TAB_TEX_PULLED =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-player-pulled.png");
+    private static final Identifier PLAYER_TAB_TEX_SELECTED =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-player-selected.png");
+    private static final Identifier SETTINGS_TAB_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-settings.png");
+    private static final Identifier SETTINGS_TAB_TEX_PULLED =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-settings-pulled.png");
+    private static final Identifier SETTINGS_TAB_TEX_PULLED_ALT =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-settings-selected.png");
+    private static final Identifier SKILL_ORB_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/icon/skill_orb.png");
+    private static final Identifier ABILITY_ORB_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/icon/ability_orb.png");
 
     private static final int PANEL_W = 147;
     private static final int PANEL_H = 166;
@@ -122,7 +125,7 @@ public final class SkillsPanelClient {
         State st = new State(inv);
         STATES.put(screen, st);
 
-        st.btn = new SkillsToggleButton(inv.getGuiLeft() + inventoryButtonX(), inv.getGuiTop() + INVENTORY_BUTTON_Y, BTN_TEX, BTN_TEX_HOVER, () -> toggle(st));
+        st.btn = new SkillsToggleButton(inv.getLeftPos() + inventoryButtonX(), inv.getTopPos() + INVENTORY_BUTTON_Y, BTN_TEX, BTN_TEX_HOVER, () -> toggle(st));
         st.bg = new PanelBackground(0, 0, PANEL_W, PANEL_H, () -> st.viewMode == ViewMode.SETTINGS
                 ? st.settingsView.title().getString()
                 : (st.viewMode == ViewMode.PLAYER ? Component.translatable("gui.aura.player").getString() : st.activeTab.title()));
@@ -153,8 +156,8 @@ public final class SkillsPanelClient {
         reposition(inv, st);
         st.recipeBtn = findRecipeButton(inv);
         if (st.recipeBtn != null) {
-            st.recipeBtnOffsetX = st.recipeBtn.getX() - inv.getGuiLeft();
-            st.recipeBtnOffsetY = st.recipeBtn.getY() - inv.getGuiTop();
+            st.recipeBtnOffsetX = st.recipeBtn.getX() - inv.getLeftPos();
+            st.recipeBtnOffsetY = st.recipeBtn.getY() - inv.getTopPos();
         }
 
         if (lastOpen) {
@@ -189,8 +192,8 @@ public final class SkillsPanelClient {
 
         if (st.recipeBtn == null) st.recipeBtn = findRecipeButton(inv);
         if (st.recipeBtn != null && (st.recipeBtnOffsetX == null || st.recipeBtnOffsetY == null)) {
-            st.recipeBtnOffsetX = st.recipeBtn.getX() - inv.getGuiLeft();
-            st.recipeBtnOffsetY = st.recipeBtn.getY() - inv.getGuiTop();
+            st.recipeBtnOffsetX = st.recipeBtn.getX() - inv.getLeftPos();
+            st.recipeBtnOffsetY = st.recipeBtn.getY() - inv.getTopPos();
         }
         updateRecipeButtonPosition(inv, st);
     }
@@ -200,18 +203,18 @@ public final class SkillsPanelClient {
         Screen screen = event.getScreen();
         State st = STATES.get(screen);
         if (st == null || !st.open || !(screen instanceof InventoryScreen inv)) return;
-        event.getGuiGraphics().pose().pushPose();
-        event.getGuiGraphics().pose().translate(0.0F, 0.0F, 400.0F);
-        st.bg.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
-        st.skillsTab.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
-        st.abilitiesTab.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
-        st.playerBottomTab.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
-        st.settingsBottomTab.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
-        st.backTab.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
+        event.getGuiGraphics().pose().pushMatrix();
+        event.getGuiGraphics().pose().translate(0.0F, 0.0F);
+        st.bg.extractRenderState(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
+        st.skillsTab.extractRenderState(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
+        st.abilitiesTab.extractRenderState(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
+        st.playerBottomTab.extractRenderState(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
+        st.settingsBottomTab.extractRenderState(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
+        st.backTab.extractRenderState(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
         if (st.activeTab == PanelTab.SKILLS) {
-            st.skillsList.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
+            st.skillsList.extractRenderState(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
         } else {
-            st.abilityList.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
+            st.abilityList.extractRenderState(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
         }
         if (st.viewMode == ViewMode.SETTINGS) {
             st.settingsView.render(event.getGuiGraphics(), st.bg.getX(), st.bg.getY(), event.getMouseX(), event.getMouseY());
@@ -222,7 +225,7 @@ public final class SkillsPanelClient {
         if (st.viewMode == ViewMode.SETTINGS) {
             st.settingsView.renderTooltip(event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
         }
-        event.getGuiGraphics().pose().popPose();
+        event.getGuiGraphics().pose().popMatrix();
     }
 
     public static void onMouseScrolled(ScreenEvent.MouseScrolled.Pre event) {
@@ -295,7 +298,7 @@ public final class SkillsPanelClient {
         if (!st.open) return;
         if (event.getButton() == 0 && st.recipeBtn != null && st.recipeBtn.visible && st.recipeBtn.isMouseOver(mouseX, mouseY) && st.open) {
             closeAuraPanel(st);
-            st.recipeBtn.onPress();
+            st.recipeBtn.onPress(null);
             event.setCanceled(true);
             return;
         }
@@ -308,7 +311,7 @@ public final class SkillsPanelClient {
             return;
         }
         if (event.getButton() == 0 && st.backTab.visible && st.backTab.active && st.backTab.isMouseOver(mouseX, mouseY)) {
-            st.backTab.onPress();
+            st.backTab.onPress(null);
             event.setCanceled(true);
             return;
         }
@@ -360,7 +363,7 @@ public final class SkillsPanelClient {
         if (AuraClientConfig.disableInventoryCodexBook() || AuraClientConfig.blockOpenSkillsAbilitiesPanel()) return;
         State st = STATES.get(event.getScreen());
         if (st == null || !st.open || st.viewMode != ViewMode.SETTINGS) return;
-        if (st.settingsView.keyPressed(event.getKeyCode())) {
+        if (st.settingsView.keyPressed(event.getKey())) {
             event.setCanceled(true);
         }
     }
@@ -369,7 +372,7 @@ public final class SkillsPanelClient {
         if (AuraClientConfig.disableInventoryCodexBook() || AuraClientConfig.blockOpenSkillsAbilitiesPanel()) return;
         State st = STATES.get(event.getScreen());
         if (st == null || !st.open || st.viewMode != ViewMode.SETTINGS) return;
-        if (st.settingsView.charTyped(event.getCodePoint())) {
+        if (st.settingsView.charTyped((char) event.getCodePoint())) {
             event.setCanceled(true);
         }
     }
@@ -385,12 +388,12 @@ public final class SkillsPanelClient {
 
     private static void openAuraPanel(State st) {
         NeoForge.EVENT_BUS.post(new PanelStateChangedEvent(
-                ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "inventory_panel"), true
+                Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "inventory_panel"), true
         ));
         closeBoundlessPanelFallback();
         if (st.recipeBtn == null) st.recipeBtn = findRecipeButton(st.inv);
         if (st.recipeBtn != null && isRecipePanelOpen(st.inv)) {
-            st.recipeBtn.onPress();
+            st.recipeBtn.onPress(null);
         }
         st.open = true;
         lastOpen = true;
@@ -468,28 +471,27 @@ public final class SkillsPanelClient {
 
     private static void updateRecipeButtonPosition(InventoryScreen inv, State st) {
         if (st.recipeBtn == null || st.recipeBtnOffsetX == null || st.recipeBtnOffsetY == null) return;
-        st.recipeBtn.setPosition(inv.getGuiLeft() + st.recipeBtnOffsetX, inv.getGuiTop() + st.recipeBtnOffsetY);
+        st.recipeBtn.setPosition(inv.getLeftPos() + st.recipeBtnOffsetX, inv.getTopPos() + st.recipeBtnOffsetY);
     }
 
     private static boolean isRecipePanelOpen(InventoryScreen inv) {
-        RecipeBookComponent recipeBook = inv.getRecipeBookComponent();
-        return recipeBook != null && recipeBook.isVisible();
+        return false;
     }
 
     private static int computeCenteredLeft(InventoryScreen inv) {
-        int total = PANEL_W + 2 + inv.getXSize();
+        int total = PANEL_W + 2 + inv.getImageWidth();
         return (inv.width - total) / 2 + PANEL_W + 2;
     }
 
     private static int computePanelX(InventoryScreen inv) {
-        return inv.getGuiLeft() - PANEL_W - 2;
+        return inv.getLeftPos() - PANEL_W - 2;
     }
 
     private static void reposition(InventoryScreen inv, State st) {
-        if (st.btn != null) st.btn.setPosition(inv.getGuiLeft() + inventoryButtonX(), inv.getGuiTop() + INVENTORY_BUTTON_Y);
+        if (st.btn != null) st.btn.setPosition(inv.getLeftPos() + inventoryButtonX(), inv.getTopPos() + INVENTORY_BUTTON_Y);
 
         int bgx = computePanelX(inv);
-        int bgy = inv.getGuiTop();
+        int bgy = inv.getTopPos();
         int innerLeft = bgx + INNER_PAD_X;
         int innerRight = bgx + PANEL_W - INNER_PAD_X;
         int innerTop = bgy + INNER_PAD_TOP;
@@ -526,7 +528,7 @@ public final class SkillsPanelClient {
             if (LEFT_FIELD == null) LEFT_FIELD = findLeftField(inv.getClass());
             return (Integer) LEFT_FIELD.get(inv);
         } catch (Throwable t) {
-            return inv.getGuiLeft();
+            return inv.getLeftPos();
         }
     }
 
@@ -594,7 +596,7 @@ public final class SkillsPanelClient {
         st.abilityDetails.selectButton().active = false;
     }
 
-    private static void renderPointsBadge(GuiGraphics gg, State st, InventoryScreen inv) {
+    private static void renderPointsBadge(GuiGraphicsExtractor gg, State st, InventoryScreen inv) {
         if (st.viewMode != ViewMode.MAIN) return;
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.player == null) return;
@@ -608,23 +610,23 @@ public final class SkillsPanelClient {
         int x = st.skillsList.getX() + 13;
         int y = (abilitiesTab ? st.abilityList.getY() : st.skillsList.getY()) + 4;
         int color = abilitiesTab ? 0xC78CFF : 0x6AB2FF;
-        ResourceLocation icon = abilitiesTab ? ABILITY_ORB_TEX : SKILL_ORB_TEX;
+        Identifier icon = abilitiesTab ? ABILITY_ORB_TEX : SKILL_ORB_TEX;
         int iconSize = 8;
         drawScaledIcon(gg, icon, x - iconSize - 2, y - 1, iconSize);
-        gg.pose().pushPose();
-        gg.pose().translate(x, y, 0.0F);
-        gg.pose().scale(scale, scale, 1.0F);
-        gg.drawString(mc.font, "+", 0, 0, 0xFFFFFFFF, false);
-        gg.drawString(mc.font, Integer.toString(points), mc.font.width("+") + 2, 0, color, false);
-        gg.pose().popPose();
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(scale, scale);
+        gg.text(mc.font, "+", 0, 0, 0xFFFFFFFF, false);
+        gg.text(mc.font, Integer.toString(points), mc.font.width("+") + 2, 0, color, false);
+        gg.pose().popMatrix();
     }
 
-    private static void drawScaledIcon(GuiGraphics gg, ResourceLocation icon, int x, int y, int size) {
-        gg.pose().pushPose();
-        gg.pose().translate(x, y, 0.0F);
-        gg.pose().scale(size / 16.0F, size / 16.0F, 1.0F);
-        gg.blit(icon, 0, 0, 0, 0, 16, 16, 16, 16);
-        gg.pose().popPose();
+    private static void drawScaledIcon(GuiGraphicsExtractor gg, Identifier icon, int x, int y, int size) {
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(size / 16.0F, size / 16.0F);
+        gg.blit(icon, 0, 0, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
+        gg.pose().popMatrix();
     }
 
     private static boolean isInsideOverlay(State st, double mouseX, double mouseY) {
@@ -636,20 +638,20 @@ public final class SkillsPanelClient {
         return mouseX >= tabLeft && mouseX <= right && mouseY >= top && mouseY <= bottom;
     }
 
-    private static void drawScaledText(GuiGraphics gg, net.minecraft.client.Minecraft mc, String text, int x, int y, int color, float scale) {
+    private static void drawScaledText(GuiGraphicsExtractor gg, net.minecraft.client.Minecraft mc, String text, int x, int y, int color, float scale) {
         drawScaledText(gg, mc, text, x, y, color, scale, false);
     }
 
-    private static void drawScaledText(GuiGraphics gg, net.minecraft.client.Minecraft mc, String text, int x, int y, int color, float scale, boolean bold) {
-        gg.pose().pushPose();
-        gg.pose().translate(x, y, 0.0F);
-        gg.pose().scale(scale, scale, 1.0F);
-        gg.drawString(mc.font, text, 0, 0, color, false);
-        if (bold) gg.drawString(mc.font, text, 1, 0, color, false);
-        gg.pose().popPose();
+    private static void drawScaledText(GuiGraphicsExtractor gg, net.minecraft.client.Minecraft mc, String text, int x, int y, int color, float scale, boolean bold) {
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(scale, scale);
+        gg.text(mc.font, text, 0, 0, color, false);
+        if (bold) gg.text(mc.font, text, 1, 0, color, false);
+        gg.pose().popMatrix();
     }
 
-    private static Component drawAttributeRow(GuiGraphics gg, Component currentTooltip, net.minecraft.client.Minecraft mc, int mouseX, int mouseY,
+    private static Component drawAttributeRow(GuiGraphicsExtractor gg, Component currentTooltip, net.minecraft.client.Minecraft mc, int mouseX, int mouseY,
                                               int x, int y, int right, String label, String value, int valueColor, String source) {
         boolean hovered = mouseX >= x && mouseX <= right && mouseY >= y && mouseY <= y + 8;
         if (hovered) gg.fill(x, y, right, y + 8, 0x40999999);
@@ -660,7 +662,7 @@ public final class SkillsPanelClient {
         return hovered && currentTooltip == null ? Component.literal("Source: " + source) : currentTooltip;
     }
 
-    private static void drawOutlinedLevel(GuiGraphics gg, net.minecraft.client.Minecraft mc, String level, int centerX, int y) {
+    private static void drawOutlinedLevel(GuiGraphicsExtractor gg, net.minecraft.client.Minecraft mc, String level, int centerX, int y) {
         float scale = 1.65F;
         int width = (int) (mc.font.width(level) * scale);
         int x = centerX - width / 2;
@@ -680,7 +682,7 @@ public final class SkillsPanelClient {
         return null;
     }
 
-    private static void renderPlayerView(GuiGraphics gg, State st, int mouseX, int mouseY) {
+    private static void renderPlayerView(GuiGraphicsExtractor gg, State st, int mouseX, int mouseY) {
         PlayerStatsRenderer.Result result = PlayerStatsRenderer.render(gg, st.bg.getX(), st.bg.getY(), PANEL_W, PANEL_H,
                 st.playerStatsScroll, mouseX, mouseY);
         st.playerStatsMaxScroll = result.maxScroll();
@@ -693,7 +695,7 @@ public final class SkillsPanelClient {
         st.playerStatsHover = result.hoveredKey();
     }
 
-    private static void renderLegacyPlayerView(GuiGraphics gg, State st, int mouseX, int mouseY) {
+    private static void renderLegacyPlayerView(GuiGraphicsExtractor gg, State st, int mouseX, int mouseY) {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.player == null) return;
         Component hoveredTooltip = null;
@@ -701,10 +703,10 @@ public final class SkillsPanelClient {
         int dollX = st.bg.getX() + 35;
         int dollY = st.bg.getY() + PANEL_H - 22;
         int dollSize = 36;
-        gg.pose().pushPose();
-        gg.pose().translate(0.0F, 0.0F, 1000.0F);
-        InventoryScreen.renderEntityInInventoryFollowsMouse(gg, dollX, dollY, dollSize, dollX - mouseX, dollY - 26 - mouseY, 30.0F, 0.0F, 0.0F, mc.player);
-        gg.pose().popPose();
+        gg.pose().pushMatrix();
+        gg.pose().translate(0.0F, 0.0F);
+        InventoryScreen.extractEntityInInventoryFollowsMouse(gg, dollX, dollY, dollSize, dollX - mouseX, dollY - 26 - mouseY, 30.0F, 0.0F, 0.0F, mc.player);
+        gg.pose().popMatrix();
 
         var player = mc.player;
         var playerAbilities = player.getData(AbilitiesAttachments.PLAYER_ABILITIES.get());
@@ -724,11 +726,16 @@ public final class SkillsPanelClient {
         int lineH = 9;
         int displayedLevel = LevelUpApi.levelForTotalXp(LevelUpApi.getXp(player));
         drawOutlinedLevel(gg, mc, Integer.toString(displayedLevel), st.bg.getX() + PANEL_W / 2, st.bg.getY() + 16);
-        int xpX = st.bg.getX() + 19;
+        int xpX = st.bg.getX() + (PANEL_W - LEVEL_BAR_WIDTH) / 2;
         int xpY = st.bg.getY() + 34;
-        int xpWidth = PANEL_W - 38;
-        gg.fill(xpX, xpY, xpX + xpWidth, xpY + 3, 0xFF3A3A3A);
-        gg.fill(xpX + 1, xpY + 1, xpX + 1 + Math.round((xpWidth - 2) * LevelUpApi.getProgressToNextLevel(player)), xpY + 2, 0xFF76B8FF);
+        Identifier levelBar = Identifier.fromNamespaceAndPath("aura", "textures/gui/levelbar-small.png");
+        Identifier levelBarProgress = Identifier.fromNamespaceAndPath("aura", "textures/gui/levelbar-small-progress.png");
+        gg.blit(levelBar, xpX, xpY, LEVEL_BAR_WIDTH, LEVEL_BAR_HEIGHT, 0.0F, 0.0F, 1.0F, 1.0F);
+        float progress = Math.max(0.0F, Math.min(1.0F, LevelUpApi.getProgressToNextLevel(player)));
+        int progressWidth = Math.round(LEVEL_BAR_WIDTH * progress);
+        int progressSourceWidth = Math.round(LEVEL_BAR_TEXTURE_WIDTH * progress);
+        if (progressWidth > 0) gg.blit(levelBarProgress, xpX, xpY, progressWidth, LEVEL_BAR_HEIGHT, 0.0F, 0.0F,
+                (float) progressSourceWidth / LEVEL_BAR_TEXTURE_WIDTH, 1.0F);
         hoveredTooltip = drawAttributeRow(gg, hoveredTooltip, mc, mouseX, mouseY, textX, textY + lineH * 0, textRight, "Attack Damage", fmt(baseDamage), 0xFF8D8D8D, "Player attack-damage attribute");
         hoveredTooltip = drawAttributeRow(gg, hoveredTooltip, mc, mouseX, mouseY, textX, textY + lineH * 1, textRight, "Crit Power", fmt(critPower) + "x", 0xFFD580, "Critical Power skill");
         hoveredTooltip = drawAttributeRow(gg, hoveredTooltip, mc, mouseX, mouseY, textX, textY + lineH * 2, textRight, "Ability Power", fmt(abilityPower), 0xC78CFF, "Ability Power attribute");
@@ -774,7 +781,7 @@ public final class SkillsPanelClient {
             skillRow++;
             if (skillRow > 6) break;
         }
-        if (hoveredTooltip != null) gg.renderTooltip(mc.font, hoveredTooltip, mouseX, mouseY - 6);
+        if (hoveredTooltip != null) gg.setTooltipForNextFrame(mc.font, hoveredTooltip, mouseX, mouseY - 6);
     }
 
     private static int elementColor(AbilityElement element) {
@@ -825,9 +832,9 @@ public final class SkillsPanelClient {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
-            RenderSystem.disableBlend();
-            gg.blit(PANEL_TEX, getX(), getY(), 0, 0, width, height, width, height);
+        protected void extractWidgetRenderState(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
+
+            gg.blit(PANEL_TEX, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
             SkillPanelHeaderRenderer.draw(
                     gg,
                     net.minecraft.client.Minecraft.getInstance().font,

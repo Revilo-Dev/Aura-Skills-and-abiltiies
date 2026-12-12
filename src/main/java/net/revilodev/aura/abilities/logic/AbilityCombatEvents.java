@@ -29,7 +29,7 @@ public final class AbilityCombatEvents {
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof ServerPlayer target)) return;
         PlayerAbilities abilities = target.getData(AbilitiesAttachments.PLAYER_ABILITIES.get());
         AbilityElement damageElement = AbilityLogic.currentDamageElement();
@@ -58,7 +58,7 @@ public final class AbilityCombatEvents {
                     double strength = AbilityLogic.isFinalForm(abilities, AbilityId.FORCE_AEGIS) ? 1.3D : 0.7D;
                     Vec3 kb = horiz.normalize().scale(strength);
                     attacker.push(kb.x, 0.12D, kb.z);
-                    attacker.hurtMarked = true;
+                    attacker.needsSync = true;
                 }
             }
 

@@ -37,7 +37,7 @@ public final class AbilitiesCommands {
     }
 
     private static void registerAll(CommandDispatcher<CommandSourceStack> dispatcher) {
-        var root = Commands.literal("abilities").requires(source -> source.hasPermission(2));
+        var root = Commands.literal("abilities").requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
 
         root.then(Commands.literal("points")
                 .then(Commands.literal("add")

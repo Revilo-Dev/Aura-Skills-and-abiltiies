@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
@@ -21,8 +22,11 @@ import net.revilodev.aura.abilities.AbilityElement;
 import net.revilodev.aura.abilities.AbilityId;
 import net.revilodev.aura.abilities.AbilityRegistry;
 import net.revilodev.aura.abilities.PlayerAbilities;
+import net.revilodev.aura.abilities.AbilityConfig;
 import net.revilodev.aura.abilities.logic.AbilityScaling;
+import net.revilodev.aura.attributes.CodexAttributes;
 import net.revilodev.aura.client.AuraClientConfig;
+import net.revilodev.aura.CodexMod;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -34,10 +38,12 @@ import java.util.Set;
 @OnlyIn(Dist.CLIENT)
 // ability keybinds
 public final class AbilityKeybinds {
-    private static final String CATEGORY = "key.categories.aura";
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "keybinds"));
     private static final Map<AbilityId, KeyMapping> KEYS = new EnumMap<>(AbilityId.class);
     private static final Set<KeyMapping> UNIQUE_KEYS = new HashSet<>();
     private static boolean altWasDown = false;
+    private static boolean jumpWasDown = false;
     private static int altSelectionIndex = 0;
     private static boolean altSelectionChanged = false;
 
@@ -123,14 +129,19 @@ public final class AbilityKeybinds {
 
     private static void onClientTick(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
+        if (mc.player == null) {
+            jumpWasDown = false;
+            return;
+        }
         if (AuraClientConfig.disableSkillsAndAbilities()) return;
 
         PlayerAbilities data = mc.player.getData(AbilitiesAttachments.PLAYER_ABILITIES.get());
         data.tickCooldowns();
-        if (!mc.player.onGround() && data.activeTicks(AbilityId.WIND_LEAP) > 0 && mc.options.keyJump.consumeClick()) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new AbilitiesNetwork.LeapBurstPayload());
+        boolean jumpDown = mc.options.keyJump.isDown();
+        if (!mc.player.onGround() && data.activeTicks(AbilityId.WIND_LEAP) > 0 && jumpDown && !jumpWasDown) {
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilitiesNetwork.LeapBurstPayload());
         }
+        jumpWasDown = jumpDown;
         List<AbilityId> grid = altGrid(data);
         if (!grid.isEmpty()) {
             altSelectionIndex = Mth.clamp(altSelectionIndex, 0, grid.size() - 1);
@@ -138,7 +149,7 @@ public final class AbilityKeybinds {
             altSelectionIndex = 0;
         }
 
-        boolean altDown = Screen.hasAltDown();
+        boolean altDown = Minecraft.getInstance().hasAltDown();
         if (altDown && !altWasDown) {
             altSelectionChanged = false;
         } else if (!altDown && altWasDown) {
@@ -169,7 +180,7 @@ public final class AbilityKeybinds {
 
     private static void onMouseScroll(InputEvent.MouseScrollingEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (!Screen.hasAltDown() || mc.player == null) return;
+        if (!Minecraft.getInstance().hasAltDown() || mc.player == null) return;
         PlayerAbilities data = mc.player.getData(AbilitiesAttachments.PLAYER_ABILITIES.get());
         List<AbilityId> grid = altGrid(data);
         if (grid.isEmpty()) return;
@@ -276,12 +287,17 @@ public final class AbilityKeybinds {
             AbilityHudOverlay.notifyFailedUse(id, fail);
             return;
         }
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new AbilitiesNetwork.AbilityUsePayload(id.ordinal()));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilitiesNetwork.AbilityUsePayload(id.ordinal()));
     }
 
     private static AbilityUseFail localFailure(Minecraft mc, PlayerAbilities data, AbilityId id) {
         if (mc.player != null && !mc.player.isCreative() && data.cooldownTicks(id) > 0) {
             return AbilityUseFail.COOLDOWN;
+        }
+        if (mc.player != null && !mc.player.isCreative() && AbilityConfig.soulbarEnabled()) {
+            int rank = Math.max(1, data.rank(id.core()));
+            int cost = AbilityScaling.soulCost(id, rank, CodexAttributes.abilityPower(mc.player, id));
+            if (data.souls() < cost) return AbilityUseFail.SOULS;
         }
         return mc.player == null ? AbilityUseFail.NO_TARGET : null;
     }
@@ -315,6 +331,7 @@ public final class AbilityKeybinds {
 
     public enum AbilityUseFail {
         COOLDOWN,
-        NO_TARGET
+        NO_TARGET,
+        SOULS
     }
 }

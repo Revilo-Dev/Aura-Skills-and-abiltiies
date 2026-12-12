@@ -1,12 +1,17 @@
 package net.revilodev.aura.client.toast;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.fml.loading.FMLPaths;
+
+import java.nio.file.Files;
+import java.util.List;
 
 // level up toast
 public final class LevelUpToast {
@@ -17,6 +22,9 @@ public final class LevelUpToast {
     private static final int TOP_MARGIN = 12;
     private static final int TITLE_COLOR = 0xFFFF55;
     private static final int REWARD_COLOR = 0xFFFFFF;
+    private static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath("aura", "textures/gui/9-slice-bg.png");
+    private static final int BACKGROUND_TEXTURE_WIDTH = 147;
+    private static final int BACKGROUND_TEXTURE_HEIGHT = 166;
 
     private static Component title = Component.empty();
     private static Component rewardLine = Component.empty();
@@ -41,7 +49,7 @@ public final class LevelUpToast {
 
     public static void render(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.options.hideGui || shownAt < 0L) return;
+        if (mc == null || mc.gui.hud.isHidden() || shownAt < 0L) return;
 
         long elapsed = Util.getMillis() - shownAt;
         if (elapsed >= DISPLAY_TIME_MS) {
@@ -49,23 +57,66 @@ public final class LevelUpToast {
             return;
         }
 
-        GuiGraphics gg = event.getGuiGraphics();
+        GuiGraphicsExtractor gg = event.getGuiGraphics();
         Font font = mc.font;
         long visibleFor = DISPLAY_TIME_MS;
         float slide = toastSlide(elapsed, visibleFor);
         int x = (gg.guiWidth() - BOX_WIDTH) / 2;
-        int hiddenY = -BOX_HEIGHT;
-        int y = Math.round(hiddenY + (TOP_MARGIN - hiddenY) * slide);
+        boolean top = levelBarAtTop();
+        int targetY = top ? 36 : gg.guiHeight() - BOX_HEIGHT - 12;
+        int hiddenY = top ? -BOX_HEIGHT : gg.guiHeight();
+        int y = Math.round(hiddenY + (targetY - hiddenY) * slide);
 
-        gg.pose().pushPose();
-        gg.pose().translate(0.0F, 0.0F, 800.0F);
-        gg.fill(x, y, x + BOX_WIDTH, y + BOX_HEIGHT, 0xFF1A1A1A);
-        gg.fill(x + 1, y + 1, x + BOX_WIDTH - 1, y + BOX_HEIGHT - 1, 0xFF3A2D12);
-        gg.fill(x + 3, y + 3, x + BOX_WIDTH - 3, y + BOX_HEIGHT - 3, 0xEE111111);
+        gg.pose().pushMatrix();
+        gg.pose().translate(0.0F, 0.0F);
+        drawNineSlice(gg, x, y, BOX_WIDTH, BOX_HEIGHT);
         gg.fill(x + 3, y + 21, x + BOX_WIDTH - 3, y + 22, 0xFF8E6B25);
-        gg.drawCenteredString(font, title, x + BOX_WIDTH / 2, y + 7, TITLE_COLOR);
-        gg.drawCenteredString(font, rewardLine, x + BOX_WIDTH / 2, y + 28, REWARD_COLOR);
-        gg.pose().popPose();
+        gg.centeredText(font, title, x + BOX_WIDTH / 2, y + 7, TITLE_COLOR);
+        gg.centeredText(font, rewardLine, x + BOX_WIDTH / 2, y + 28, REWARD_COLOR);
+        gg.pose().popMatrix();
+    }
+
+    private static void drawNineSlice(GuiGraphicsExtractor gg, int x, int y, int width, int height) {
+        int textureSize = 16;
+        int slice = 3;
+        int middleSourceSize = textureSize - slice * 2;
+        int middleWidth = width - slice * 2;
+        int middleHeight = height - slice * 2;
+
+        drawNineSlicePart(gg, x, y, slice, slice, 0, 0, slice, slice);
+        drawNineSlicePart(gg, x + slice, y, middleWidth, slice, slice, 0, middleSourceSize, slice);
+        drawNineSlicePart(gg, x + width - slice, y, slice, slice, textureSize - slice, 0, slice, slice);
+        drawNineSlicePart(gg, x, y + slice, slice, middleHeight, 0, slice, slice, middleSourceSize);
+        drawNineSlicePart(gg, x + slice, y + slice, middleWidth, middleHeight, slice, slice, middleSourceSize, middleSourceSize);
+        drawNineSlicePart(gg, x + width - slice, y + slice, slice, middleHeight, textureSize - slice, slice, slice, middleSourceSize);
+        drawNineSlicePart(gg, x, y + height - slice, slice, slice, 0, textureSize - slice, slice, slice);
+        drawNineSlicePart(gg, x + slice, y + height - slice, middleWidth, slice, slice, textureSize - slice, middleSourceSize, slice);
+        drawNineSlicePart(gg, x + width - slice, y + height - slice, slice, slice, textureSize - slice, textureSize - slice, slice, slice);
+    }
+
+    private static void drawNineSlicePart(
+            GuiGraphicsExtractor gg,
+            int x,
+            int y,
+            int width,
+            int height,
+            int sourceX,
+            int sourceY,
+            int sourceWidth,
+            int sourceHeight
+    ) {
+        gg.blit(BACKGROUND, x, y, width, height, (float) sourceX / BACKGROUND_TEXTURE_WIDTH,
+                (float) sourceY / BACKGROUND_TEXTURE_HEIGHT, (float) sourceWidth / BACKGROUND_TEXTURE_WIDTH,
+                (float) sourceHeight / BACKGROUND_TEXTURE_HEIGHT);
+    }
+
+    private static boolean levelBarAtTop() {
+        try {
+            List<String> lines = Files.readAllLines(FMLPaths.CONFIGDIR.get().resolve("levelup-client.toml"));
+            return lines.stream().noneMatch(line -> line.replace(" ", "").equalsIgnoreCase("levelHudPosition=\"bottom\""));
+        } catch (Exception ignored) {
+            return true;
+        }
     }
 
     private static float toastSlide(long elapsed, long visibleFor) {

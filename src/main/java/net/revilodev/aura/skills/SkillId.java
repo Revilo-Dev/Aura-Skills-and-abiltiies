@@ -1,6 +1,6 @@
 package net.revilodev.aura.skills;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.revilodev.aura.CodexMod;
 
@@ -37,7 +37,7 @@ public enum SkillId {
     private final boolean primary;
     private final SkillId parent;
     private final String translationPath;
-    private final ResourceLocation icon;
+    private final Identifier icon;
     private final int defaultMaxLevel;
 
     SkillId(SkillCategory category, boolean primary, SkillId parent, String iconPath, int maxLevel) {
@@ -49,7 +49,7 @@ public enum SkillId {
         this.primary = primary;
         this.parent = parent;
         this.translationPath = translationPath;
-        this.icon = ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/skills/" + iconPath + ".png");
+        this.icon = Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/skills/" + iconPath + ".png");
         this.defaultMaxLevel = maxLevel;
     }
 
@@ -59,7 +59,7 @@ public enum SkillId {
     public SkillId parent() { return parent; }
     public String title() { return Component.translatable("skill.aura." + translationPath + ".name").getString(); }
     public String attributePath() { return name().toLowerCase(java.util.Locale.ROOT); }
-    public ResourceLocation icon() { return icon; }
+    public Identifier icon() { return icon; }
     public String description() { return Component.translatable("skill.aura." + translationPath + ".description").getString(); }
     public int maxLevel() { return SkillConfig.maxLevel(this); }
     public int defaultMaxLevel() { return defaultMaxLevel; }

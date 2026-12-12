@@ -139,6 +139,14 @@ public final class AbilityScaling {
         return element == AbilityElement.WIND ? 1.0D + masteryDamageBonus(coreRank) : 1.0D;
     }
 
+    public static int soulCost(AbilityId id, int coreRank, double abilityPower) {
+        if (id == null) return Integer.MAX_VALUE;
+        double raw = damage(id, coreRank, abilityPower) * 0.5D
+                + radius(id, coreRank, abilityPower) * 0.5D
+                + durationTicks(id, coreRank, abilityPower) / 200.0D;
+        return Math.max(1, (int) Math.ceil(raw * Math.max(0.5D, abilityPower)));
+    }
+
     public static String summary(AbilityId id, int rank, PlayerSkills skills) {
         return "Damage " + fmt(damage(id, rank, 1.0D)) + " | Radius " + fmt(radius(id, rank, 1.0D)) + " | Duration " + fmt(durationTicks(id, rank, 1.0D) / 20.0D) + "s";
     }

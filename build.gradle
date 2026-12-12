@@ -1,7 +1,8 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.gradle.userdev' version '7.1.38'
+    id 'net.neoforged.moddev' version '2.0.150'
+    id 'idea'
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -15,37 +16,46 @@ base {
     archivesName = mod_id
 }
 
-// Mojang ships Java 21 for 1.21.1, so we target Java 21
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+// Mojang ships Java 25 for 26.3, so we target Java 25
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
     // Add additional repositories if needed
 }
 
-runs {
-    configureEach {
-        systemProperty 'forge.logging.markers', 'REGISTRIES'
-        systemProperty 'forge.logging.console.level', 'debug'
-        modSource project.sourceSets.main
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        data {
+            clientData()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources/').absolutePath,
+                    '--existing', file('src/main/resources/').absolutePath
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
     }
 
-    client {
-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-    }
-
-    server {
-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        argument '--nogui'
-    }
-
-    gameTestServer {
-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-    }
-
-    data {
-        arguments.addAll '--mod', project.mod_id, '--all',
-                '--output', file('src/generated/resources/').absolutePath,
-                '--existing', file('src/main/resources/').absolutePath
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
     }
 }
 
@@ -57,12 +67,12 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
-def levelUpJar = fileTree(dir: "runs/client/mods", include: ["levelup-*.jar"]).singleFile
-
 dependencies {
-    implementation "net.neoforged:neoforge:${neo_version}"
-    compileOnly files(levelUpJar)
-    localRuntime files(levelUpJar)
+    def levelUpJar = fileTree(dir: "runs/client/mods", include: ["levelup-*.jar"])
+    if (!levelUpJar.isEmpty()) {
+        compileOnly files(levelUpJar)
+        localRuntime files(levelUpJar)
+    }
 }
 
 // Replace properties inside neoforge.mods.toml with gradle.properties values

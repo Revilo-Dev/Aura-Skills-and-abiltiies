@@ -2,12 +2,15 @@ package net.revilodev.aura.client.screen;
 
 import com.revilo.levelup.api.LevelUpApi;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.api.distmarker.Dist;
@@ -46,20 +49,20 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 // standalone skills book screen
 public final class StandaloneSkillsBookScreen extends Screen {
-    private static final ResourceLocation PANEL_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/skills_panel.png");
-    private static final ResourceLocation PLAYER_TAB_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-player.png");
-    private static final ResourceLocation PLAYER_TAB_TEX_PULLED =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-player-pulled.png");
-    private static final ResourceLocation PLAYER_TAB_TEX_SELECTED =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-player-selected.png");
-    private static final ResourceLocation SETTINGS_TAB_TEX =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-settings.png");
-    private static final ResourceLocation SETTINGS_TAB_TEX_PULLED =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-settings-pulled.png");
-    private static final ResourceLocation SETTINGS_TAB_TEX_PULLED_ALT =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-settings-selected.png");
+    private static final Identifier PANEL_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/skills_panel.png");
+    private static final Identifier PLAYER_TAB_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-player.png");
+    private static final Identifier PLAYER_TAB_TEX_PULLED =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-player-pulled.png");
+    private static final Identifier PLAYER_TAB_TEX_SELECTED =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-player-selected.png");
+    private static final Identifier SETTINGS_TAB_TEX =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-settings.png");
+    private static final Identifier SETTINGS_TAB_TEX_PULLED =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-settings-pulled.png");
+    private static final Identifier SETTINGS_TAB_TEX_PULLED_ALT =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/sprites/pull-tab-settings-selected.png");
 
     private final int panelWidth = 147;
     private final int panelHeight = 166;
@@ -163,12 +166,12 @@ public final class StandaloneSkillsBookScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {}
+    public void extractBackground(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {}
 
     @Override
-    public void render(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
         gg.fill(0, 0, this.width, this.height, 0xA0000000);
-        gg.blit(PANEL_TEX, panelX, panelY, 0, 0, panelWidth, panelHeight, panelWidth, panelHeight);
+        gg.blit(PANEL_TEX, panelX, panelY, panelWidth, panelHeight, ((float)(0) / (panelWidth)), ((float)(0) / (panelHeight)), ((float)((0) + (panelWidth)) / (panelWidth)), ((float)((0) + (panelHeight)) / (panelHeight)));
         SkillPanelHeaderRenderer.draw(
                 gg,
                 Minecraft.getInstance().font,
@@ -182,7 +185,7 @@ public final class StandaloneSkillsBookScreen extends Screen {
         if (viewMode == ViewMode.SETTINGS) {
             settingsView.render(gg, panelX, panelY, mouseX, mouseY);
         }
-        super.render(gg, mouseX, mouseY, partialTick);
+        super.extractRenderState(gg, mouseX, mouseY, partialTick);
         if (viewMode == ViewMode.SETTINGS) {
             settingsView.renderTooltip(gg, mouseX, mouseY);
         }
@@ -212,7 +215,10 @@ public final class StandaloneSkillsBookScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (button == 0 && (playerBottomTab.mouseClicked(mouseX, mouseY, button) || settingsBottomTab.mouseClicked(mouseX, mouseY, button))) {
             return true;
         }
@@ -237,12 +243,12 @@ public final class StandaloneSkillsBookScreen extends Screen {
                 }
                 return true;
             }
-            if (isInsidePanelOrTabs(mouseX, mouseY)) return super.mouseClicked(mouseX, mouseY, button);
+            if (isInsidePanelOrTabs(mouseX, mouseY)) return super.mouseClicked(event, doubleClick);
             return false;
         }
 
         if (button == 1 && activeTab == PanelTab.SKILLS) {
-            return skillsList.mouseClicked(mouseX, mouseY, button) || super.mouseClicked(mouseX, mouseY, button);
+            return skillsList.mouseClicked(mouseX, mouseY, button) || super.mouseClicked(event, doubleClick);
         }
         if (button == 0) {
             if (skillsTab.mouseClicked(mouseX, mouseY, button) || abilitiesTab.mouseClicked(mouseX, mouseY, button)) {
@@ -309,7 +315,7 @@ public final class StandaloneSkillsBookScreen extends Screen {
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
@@ -318,35 +324,41 @@ public final class StandaloneSkillsBookScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
+        int keyCode = event.key();
         if (viewMode == ViewMode.SETTINGS && settingsView.keyPressed(keyCode)) {
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
+    public boolean charTyped(CharacterEvent event) {
+        char codePoint = (char) event.codepoint();
         if (viewMode == ViewMode.SETTINGS && settingsView.charTyped(codePoint)) {
             return true;
         }
-        return super.charTyped(codePoint, modifiers);
+        return super.charTyped(event);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (viewMode == ViewMode.SETTINGS && settingsView.mouseDragged(panelY, mouseY, button)) return true;
         if (viewMode == ViewMode.MAIN && activeTab == PanelTab.ABILITIES && abilityList != null && abilityList.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+        int button = event.button();
         if (viewMode == ViewMode.SETTINGS && settingsView.mouseReleased(button)) return true;
         if (abilityList != null) abilityList.endDrag();
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     private void setTab(PanelTab tab) {
@@ -408,20 +420,20 @@ public final class StandaloneSkillsBookScreen extends Screen {
         return mouseX >= tabLeft && mouseX <= right && mouseY >= top && mouseY <= bottom;
     }
 
-    private void drawScaledText(GuiGraphics gg, String text, int x, int y, int color, float scale) {
+    private void drawScaledText(GuiGraphicsExtractor gg, String text, int x, int y, int color, float scale) {
         drawScaledText(gg, text, x, y, color, scale, false);
     }
 
-    private void drawScaledText(GuiGraphics gg, String text, int x, int y, int color, float scale, boolean bold) {
-        gg.pose().pushPose();
-        gg.pose().translate(x, y, 0.0F);
-        gg.pose().scale(scale, scale, 1.0F);
-        gg.drawString(font, text, 0, 0, color, false);
-        if (bold) gg.drawString(font, text, 1, 0, color, false);
-        gg.pose().popPose();
+    private void drawScaledText(GuiGraphicsExtractor gg, String text, int x, int y, int color, float scale, boolean bold) {
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(scale, scale);
+        gg.text(font, text, 0, 0, color, false);
+        if (bold) gg.text(font, text, 1, 0, color, false);
+        gg.pose().popMatrix();
     }
 
-    private Component drawAttributeRow(GuiGraphics gg, Component currentTooltip, int mouseX, int mouseY, int x, int y, int right,
+    private Component drawAttributeRow(GuiGraphicsExtractor gg, Component currentTooltip, int mouseX, int mouseY, int x, int y, int right,
                                        String label, String value, int valueColor, String source) {
         boolean hovered = mouseX >= x && mouseX <= right && mouseY >= y && mouseY <= y + 8;
         if (hovered) gg.fill(x, y, right, y + 8, 0x40999999);
@@ -432,7 +444,7 @@ public final class StandaloneSkillsBookScreen extends Screen {
         return hovered && currentTooltip == null ? Component.literal("Source: " + source) : currentTooltip;
     }
 
-    private void drawOutlinedLevel(GuiGraphics gg, String level, int centerX, int y) {
+    private void drawOutlinedLevel(GuiGraphicsExtractor gg, String level, int centerX, int y) {
         float scale = 1.65F;
         int width = (int) (font.width(level) * scale);
         int x = centerX - width / 2;
@@ -452,7 +464,7 @@ public final class StandaloneSkillsBookScreen extends Screen {
         return null;
     }
 
-    private void renderPlayerView(GuiGraphics gg, int mouseX, int mouseY) {
+    private void renderPlayerView(GuiGraphicsExtractor gg, int mouseX, int mouseY) {
         PlayerStatsRenderer.Result result = PlayerStatsRenderer.render(gg, panelX, panelY, panelWidth, panelHeight,
                 playerStatsScroll, mouseX, mouseY);
         playerStatsMaxScroll = result.maxScroll();
@@ -465,25 +477,25 @@ public final class StandaloneSkillsBookScreen extends Screen {
         playerStatsHover = result.hoveredKey();
     }
 
-    private void renderLegacyPlayerView(GuiGraphics gg, int mouseX, int mouseY) {
+    private void renderLegacyPlayerView(GuiGraphicsExtractor gg, int mouseX, int mouseY) {
         if (minecraft == null || minecraft.player == null) return;
         Component hoveredTooltip = null;
 
         int dollX = panelX + 35;
         int dollY = panelY + panelHeight - 22;
         int dollSize = 36;
-        gg.pose().pushPose();
-        gg.pose().translate(0.0F, 0.0F, 1000.0F);
-        InventoryScreen.renderEntityInInventoryFollowsMouse(gg, dollX, dollY, dollSize, dollX - mouseX, dollY - 26 - mouseY, 30.0F, 0.0F, 0.0F, minecraft.player);
-        gg.pose().popPose();
+        gg.pose().pushMatrix();
+        gg.pose().translate(0.0F, 0.0F);
+        InventoryScreen.extractEntityInInventoryFollowsMouse(gg, dollX, dollY, dollSize, dollX - mouseX, dollY - 26 - mouseY, 30.0F, 0.0F, 0.0F, minecraft.player);
+        gg.pose().popMatrix();
 
         var player = minecraft.player;
         var playerAbilities = player.getData(AbilitiesAttachments.PLAYER_ABILITIES.get());
         var skills = player.getData(SkillsAttachments.PLAYER_SKILLS.get());
-        double baseDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        double baseDamage = PlayerStatsRenderer.attackDamage(player);
         double critPower = 1.5D + SkillBalance.critPowerDamage(skills.level(SkillId.CRIT_POWER));
         double abilityPower = CodexAttributes.baseAbilityPower(player);
-        int defence = player.getArmorValue();
+        int defence = (int) Math.round(player.getAttributeValue(Attributes.ARMOR));
         double speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
         double maxHealth = player.getMaxHealth();
         int luckLevel = skills.level(SkillId.LUCK);
@@ -545,7 +557,7 @@ public final class StandaloneSkillsBookScreen extends Screen {
             skillRow++;
             if (skillRow > 6) break;
         }
-        if (hoveredTooltip != null) gg.renderTooltip(font, hoveredTooltip, mouseX, mouseY - 6);
+        if (hoveredTooltip != null) gg.setTooltipForNextFrame(font, hoveredTooltip, mouseX, mouseY - 6);
     }
 
     private static int elementColor(AbilityElement element) {

@@ -1,12 +1,12 @@
 package net.revilodev.aura.abilities;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record AbilityDefinition(
         AbilityId id,
         String title,
         String description,
-        ResourceLocation iconTexture,
+        Identifier iconTexture,
         AbilityElement element,
         AbilitySpecialization specialization,
         AbilityNodeType type,

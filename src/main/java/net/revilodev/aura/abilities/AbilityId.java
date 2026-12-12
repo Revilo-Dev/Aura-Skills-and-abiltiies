@@ -1,6 +1,6 @@
 package net.revilodev.aura.abilities;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.revilodev.aura.skills.SkillId;
 
@@ -94,17 +94,17 @@ public enum AbilityId {
         return Math.max(1, Math.min(defaultMaxRank, AbilityConfig.maxRank(this)));
     }
 
-    public ResourceLocation iconTexture() {
-        if (this == FORCE_SHOCKWAVE) return ResourceLocation.fromNamespaceAndPath("aura", "textures/gui/abilities/force-shockwave.png");
-        return ResourceLocation.fromNamespaceAndPath("aura", "textures/gui/abilities/" + iconName + ".png");
+    public Identifier iconTexture() {
+        if (this == FORCE_SHOCKWAVE) return Identifier.fromNamespaceAndPath("aura", "textures/gui/abilities/force-shockwave.png");
+        return Identifier.fromNamespaceAndPath("aura", "textures/gui/abilities/" + iconName + ".png");
     }
 
-    public ResourceLocation iconTexture(boolean finalForm) {
+    public Identifier iconTexture(boolean finalForm) {
         if (this == FORCE_SHOCKWAVE && finalForm) {
-            return ResourceLocation.fromNamespaceAndPath("aura", "textures/gui/abilities/singularity-shockwave.png");
+            return Identifier.fromNamespaceAndPath("aura", "textures/gui/abilities/singularity-shockwave.png");
         }
         if (!finalForm) return iconTexture();
-        return ResourceLocation.fromNamespaceAndPath("aura", "textures/gui/abilities/" + finalIconName() + ".png");
+        return Identifier.fromNamespaceAndPath("aura", "textures/gui/abilities/" + finalIconName() + ".png");
     }
 
     public String title(boolean finalForm) {

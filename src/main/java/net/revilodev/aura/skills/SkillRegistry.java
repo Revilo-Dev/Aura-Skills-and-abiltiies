@@ -1,6 +1,6 @@
 package net.revilodev.aura.skills;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Collections;
 import java.util.EnumMap;

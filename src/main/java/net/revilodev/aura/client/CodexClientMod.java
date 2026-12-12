@@ -10,11 +10,12 @@ import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.particle.FlameParticle;
 import net.minecraft.client.particle.SnowflakeParticle;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.neoforged.neoforge.common.NeoForge;
 import net.revilodev.aura.client.abilities.AbilityHudOverlay;
@@ -27,6 +28,7 @@ import net.revilodev.aura.client.particle.AnimatedSparkParticle;
 import net.revilodev.aura.client.particle.FireAuraEmberParticle;
 import net.revilodev.aura.CodexMod;
 import net.revilodev.aura.client.skills.SkillsPanelClient;
+import net.revilodev.aura.client.soul.SoulOrbRenderer;
 import net.revilodev.aura.client.toast.LevelUpToast;
 import net.revilodev.aura.effect.CodexMobEffects;
 import net.revilodev.aura.entity.ModEntities;
@@ -34,10 +36,10 @@ import net.revilodev.aura.particle.ModParticles;
 
 @Mod(value = CodexMod.MOD_ID, dist = Dist.CLIENT)
 public final class CodexClientMod {
-    private static final ResourceLocation ELECTROCUTED_LIGHTNING_ICON =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/abilities/lightning.png");
-    private static final ResourceLocation ELECTROCUTED_PLASMA_ICON =
-            ResourceLocation.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/abilities/ultimate-plasma.png");
+    private static final Identifier ELECTROCUTED_LIGHTNING_ICON =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/abilities/lightning.png");
+    private static final Identifier ELECTROCUTED_PLASMA_ICON =
+            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/abilities/ultimate-plasma.png");
 
     public CodexClientMod(IEventBus modBus) {
         // client config and screens
@@ -58,6 +60,8 @@ public final class CodexClientMod {
         // custom projectile renderer
         event.registerEntityRenderer(ModEntities.BURST_CUBE.get(), BurstCubeProjectileRenderer::new);
         event.registerEntityRenderer(ModEntities.SMALL_LIGHTNING_STRIKE.get(), SmallLightningStrikeRenderer::new);
+        event.registerEntityRenderer(ModEntities.SOUL_ORB.get(), SoulOrbRenderer::new);
+        event.registerEntityRenderer(ModEntities.SOUL_BOTTLE.get(), ThrownItemRenderer::new);
     }
 
     private static void onRegisterParticles(RegisterParticleProvidersEvent event) {
@@ -88,22 +92,20 @@ public final class CodexClientMod {
     private static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
         event.registerMobEffect(new IClientMobEffectExtensions() {
             @Override
-            public boolean renderGuiIcon(MobEffectInstance instance, Gui gui, GuiGraphics graphics, int x, int y, float z, float alpha) {
-                graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
-                graphics.blit(electrocutedIcon(instance), x + 3, y + 3, 0, 0, 18, 18, 18, 18);
-                graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+            public boolean extractHudIcon(MobEffectInstance instance, net.minecraft.client.gui.Hud hud, GuiGraphicsExtractor graphics, int x, int y, int width, int height, int z) {
+                graphics.blit(electrocutedIcon(instance), x + 3, y + 3, 18, 18, 0.0F, 0.0F, 18, 18);
                 return true;
             }
 
             @Override
-            public boolean renderInventoryIcon(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphics graphics, int x, int y, int blitOffset) {
-                graphics.blit(electrocutedIcon(instance), x, y + 7, 0, 0, 18, 18, 18, 18);
+            public boolean extractInventoryIcon(MobEffectInstance instance, AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, int x, int y, int width, int height, int blitOffset) {
+                graphics.blit(electrocutedIcon(instance), x, y + 7, 18, 18, 0.0F, 0.0F, 18, 18);
                 return true;
             }
         }, CodexMobEffects.ELECTROCUTED);
     }
 
-    private static ResourceLocation electrocutedIcon(MobEffectInstance instance) {
+    private static Identifier electrocutedIcon(MobEffectInstance instance) {
         return instance.getAmplifier() > 0 ? ELECTROCUTED_PLASMA_ICON : ELECTROCUTED_LIGHTNING_ICON;
     }
 

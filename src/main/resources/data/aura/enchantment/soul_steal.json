@@ -1,0 +1,22 @@
+{
+  "description": {
+    "translate": "enchantment.aura.soul_steal"
+  },
+  "supported_items": "#minecraft:enchantable/sword",
+  "primary_items": "#minecraft:enchantable/sword",
+  "weight": 2,
+  "max_level": 5,
+  "min_cost": {
+    "base": 12,
+    "per_level_above_first": 8
+  },
+  "max_cost": {
+    "base": 40,
+    "per_level_above_first": 8
+  },
+  "anvil_cost": 5,
+  "slots": [
+    "mainhand",
+    "offhand"
+  ]
+}

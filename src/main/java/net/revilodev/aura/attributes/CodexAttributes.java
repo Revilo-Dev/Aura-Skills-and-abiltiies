@@ -1,8 +1,9 @@
 package net.revilodev.aura.attributes;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -99,10 +100,13 @@ public final class CodexAttributes {
     }
 
     private static void onEntityAttributeModification(EntityAttributeModificationEvent event) {
-        event.add(EntityType.PLAYER, ABILITY_POWER, 1.0D);
-        event.add(EntityType.PLAYER, ABILITY_SKILL_EDIT_LOCK, 0.0D);
-        for (Holder<Attribute> attribute : SKILL_BONUSES.values()) event.add(EntityType.PLAYER, attribute, 0.0D);
-        for (Holder<Attribute> attribute : ABILITY_BONUSES.values()) event.add(EntityType.PLAYER, attribute, 0.0D);
+        @SuppressWarnings("unchecked")
+        EntityType<? extends LivingEntity> playerType = (EntityType<? extends LivingEntity>) (EntityType<?>)
+                BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("player"));
+        event.add(playerType, ABILITY_POWER, 1.0D);
+        event.add(playerType, ABILITY_SKILL_EDIT_LOCK, 0.0D);
+        for (Holder<Attribute> attribute : SKILL_BONUSES.values()) event.add(playerType, attribute, 0.0D);
+        for (Holder<Attribute> attribute : ABILITY_BONUSES.values()) event.add(playerType, attribute, 0.0D);
     }
 
     private static Attribute bonusAttribute(String descriptionId) {

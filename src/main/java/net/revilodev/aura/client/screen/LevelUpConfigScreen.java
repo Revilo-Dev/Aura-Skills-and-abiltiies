@@ -1,9 +1,11 @@
 package net.revilodev.aura.client.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.neoforged.fml.loading.FMLPaths;
 
@@ -102,12 +104,12 @@ public final class LevelUpConfigScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
-        renderBackground(gg, mouseX, mouseY, partialTick);
-        gg.pose().pushPose();
-        gg.pose().translate(0.0F, 0.0F, 200.0F);
-        gg.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
-        gg.drawCenteredString(font, Component.translatable("gui.aura.levelup.hint"), width / 2, 24, 0xAFAFAF);
+    public void extractRenderState(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
+        extractBackground(gg, mouseX, mouseY, partialTick);
+        gg.pose().pushMatrix();
+        gg.pose().translate(0.0F, 0.0F);
+        gg.centeredText(font, title, width / 2, 12, 0xFFFFFF);
+        gg.centeredText(font, Component.translatable("gui.aura.levelup.hint"), width / 2, 24, 0xAFAFAF);
 
         int xLeft = PAD_X;
         int xRight = width - PAD_X;
@@ -121,19 +123,22 @@ public final class LevelUpConfigScreen extends Screen {
             Row row = rows.get(i);
             boolean hovered = mouseX >= xLeft && mouseX <= xRight && mouseY >= y && mouseY <= y + ROW_H - 1;
             int labelColor = row.section ? 0xFFE08A : (hovered ? 0xFFFF55 : 0xFFFFFF);
-            gg.drawString(font, row.label(), xLeft, y + 2, labelColor, false);
+            gg.text(font, row.label(), xLeft, y + 2, labelColor, false);
             if (row.textInput) continue;
             String state = row.currentState();
                 int stateW = font.width(state);
-                gg.drawString(font, state, xRight - stateW, y + 2, 0x6AB2FF, false);
+                gg.text(font, state, xRight - stateW, y + 2, 0x6AB2FF, false);
         }
         gg.disableScissor();
-        super.render(gg, mouseX, mouseY, partialTick);
-        gg.pose().popPose();
+        super.extractRenderState(gg, mouseX, mouseY, partialTick);
+        gg.pose().popMatrix();
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (button == 0 || button == 1) {
             int index = (int) ((mouseY - TOP + scroll) / ROW_H);
             if (index >= 0 && index < rows.size()) {
@@ -145,7 +150,7 @@ public final class LevelUpConfigScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
@@ -159,7 +164,7 @@ public final class LevelUpConfigScreen extends Screen {
     public void onClose() {
         commitInputValues();
         save();
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     private static int clampInt(int value, int min, int max) {

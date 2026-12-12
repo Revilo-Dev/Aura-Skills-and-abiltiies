@@ -1,7 +1,7 @@
 package net.revilodev.aura.client;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.loading.FMLPaths;
 import net.revilodev.aura.abilities.AbilityElement;
 import net.revilodev.aura.abilities.AbilityConfig;
@@ -46,6 +46,8 @@ public final class AuraBookSettingsModel {
                 rows.add(row(Component.translatable("gui.aura.settings.block_open_panel").getString(), () -> boolState(AuraClientConfig.blockOpenSkillsAbilitiesPanel()), button -> AuraClientConfig.toggleBlockOpenSkillsAbilitiesPanel()));
             }
             case FEATURES -> {
+                rows.add(row(Component.translatable("gui.aura.settings.soulbar").getString(), () -> boolState(AbilityConfig.soulbarEnabled()), button -> AbilityConfig.setSoulbarEnabled(!AbilityConfig.soulbarEnabled())));
+                rows.add(row(Component.translatable("gui.aura.settings.show_soulbar").getString(), () -> boolState(AbilityConfig.soulbarDisplayEnabled()), button -> AbilityConfig.setSoulbarDisplayEnabled(!AbilityConfig.soulbarDisplayEnabled())));
                 rows.add(row(Component.translatable("gui.aura.settings.spawn_with_book").getString(), () -> boolState(SkillConfig.spawnWithSkillsBook()), button -> SkillConfig.setSpawnWithSkillsBook(!SkillConfig.spawnWithSkillsBook())));
                 rows.add(row(Component.translatable("gui.aura.settings.disable_skills_abilities").getString(), () -> boolState(AuraClientConfig.disableSkillsAndAbilities()), button -> AuraClientConfig.toggleDisableSkillsAndAbilities()));
                 rows.add(row(Component.translatable("gui.aura.settings.ultimate_abilities").getString(),
@@ -187,7 +189,7 @@ public final class AuraBookSettingsModel {
         return mastery(label, null, state, click);
     }
 
-    private Row mastery(String label, ResourceLocation icon, Supplier<String> state, IntConsumer click) {
+    private Row mastery(String label, Identifier icon, Supplier<String> state, IntConsumer click) {
         return new Row(label, state, click, RowStyle.MASTERY, null, icon);
     }
 
@@ -195,7 +197,7 @@ public final class AuraBookSettingsModel {
         return new Row(label, state, click, RowStyle.NORMAL, null, null);
     }
 
-    private Row row(String label, ResourceLocation icon, Supplier<String> state, IntConsumer click) {
+    private Row row(String label, Identifier icon, Supplier<String> state, IntConsumer click) {
         return new Row(label, state, click, RowStyle.NORMAL, null, icon);
     }
 
@@ -494,7 +496,7 @@ public final class AuraBookSettingsModel {
     }
 
     public record Row(String label, Supplier<String> state, IntConsumer onClick, RowStyle style, InputCommit inputCommit,
-                      ResourceLocation icon) {}
+                      Identifier icon) {}
 
     @FunctionalInterface
     public interface InputCommit { void accept(String value); }

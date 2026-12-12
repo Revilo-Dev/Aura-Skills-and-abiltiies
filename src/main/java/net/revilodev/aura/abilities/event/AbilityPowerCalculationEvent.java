@@ -33,4 +33,12 @@ public class AbilityPowerCalculationEvent extends Event {
     public void setAbilityPower(double abilityPower) {
         this.abilityPower = abilityPower;
     }
+
+    public void addAbilityPower(double amount) {
+        setAbilityPower(abilityPower + amount);
+    }
+
+    public void multiplyAbilityPower(double multiplier) {
+        if (Double.isFinite(multiplier)) setAbilityPower(abilityPower * Math.max(0.0D, multiplier));
+    }
 }
