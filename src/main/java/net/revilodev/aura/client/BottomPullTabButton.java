@@ -34,7 +34,7 @@ public final class BottomPullTabButton extends AbstractButton {
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0 || !active || !visible || !isMouseOver(mouseX, mouseY)) return false;
+        if (!GuiMouse.isLeft(button) || !active || !visible || !isMouseOver(mouseX, mouseY)) return false;
         onPress(null);
         return true;
     }
@@ -52,7 +52,7 @@ public final class BottomPullTabButton extends AbstractButton {
         }
         int drawY = getY() - Math.max(0, texH - NORMAL_HEIGHT);
         int drawH = texH;
-        gg.blit(texture, drawX, drawY, width, drawH, ((float)(0) / (width)), ((float)(0) / (texH)), ((float)((0) + (width)) / (width)), ((float)((0) + (drawH)) / (texH)));
+        GuiTexture.blit(gg, texture, drawX, drawY, width, drawH, ((float)(0) / (width)), ((float)(0) / (texH)), ((float)((0) + (width)) / (width)), ((float)((0) + (drawH)) / (texH)));
     }
 
     @Override

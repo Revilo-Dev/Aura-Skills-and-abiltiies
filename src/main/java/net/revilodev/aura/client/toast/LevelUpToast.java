@@ -1,5 +1,6 @@
 package net.revilodev.aura.client.toast;
 
+import net.revilodev.aura.client.GuiTexture;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -105,7 +106,7 @@ public final class LevelUpToast {
             int sourceWidth,
             int sourceHeight
     ) {
-        gg.blit(BACKGROUND, x, y, width, height, (float) sourceX / BACKGROUND_TEXTURE_WIDTH,
+        GuiTexture.blit(gg, BACKGROUND, x, y, width, height, (float) sourceX / BACKGROUND_TEXTURE_WIDTH,
                 (float) sourceY / BACKGROUND_TEXTURE_HEIGHT, (float) sourceWidth / BACKGROUND_TEXTURE_WIDTH,
                 (float) sourceHeight / BACKGROUND_TEXTURE_HEIGHT);
     }

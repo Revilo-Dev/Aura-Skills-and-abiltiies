@@ -17,6 +17,9 @@ import net.revilodev.aura.CodexMod;
 import net.revilodev.aura.abilities.AbilitiesAttachments;
 import net.revilodev.aura.attributes.CodexAttributes;
 import net.revilodev.aura.client.AuraClientConfig;
+import net.revilodev.aura.client.GuiTexture;
+import net.revilodev.aura.client.GuiText;
+import net.revilodev.aura.client.GuiMouse;
 import net.revilodev.aura.client.BottomPullTabButton;
 import net.revilodev.aura.client.PanelTab;
 import net.revilodev.aura.client.PanelTabButton;
@@ -168,7 +171,7 @@ public final class StandaloneSkillsBookScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
         gg.fill(0, 0, this.width, this.height, 0xA0000000);
-        gg.blit(PANEL_TEX, panelX, panelY, panelWidth, panelHeight, ((float)(0) / (panelWidth)), ((float)(0) / (panelHeight)), ((float)((0) + (panelWidth)) / (panelWidth)), ((float)((0) + (panelHeight)) / (panelHeight)));
+        GuiTexture.blit(gg, PANEL_TEX, panelX, panelY, panelWidth, panelHeight, ((float)(0) / (panelWidth)), ((float)(0) / (panelHeight)), ((float)((0) + (panelWidth)) / (panelWidth)), ((float)((0) + (panelHeight)) / (panelHeight)));
         SkillPanelHeaderRenderer.draw(
                 gg,
                 Minecraft.getInstance().font,
@@ -216,13 +219,13 @@ public final class StandaloneSkillsBookScreen extends Screen {
         double mouseX = event.x();
         double mouseY = event.y();
         int button = event.button();
-        if (button == 0 && (playerBottomTab.mouseClicked(mouseX, mouseY, button) || settingsBottomTab.mouseClicked(mouseX, mouseY, button))) {
+        if (GuiMouse.isLeft(button) && (playerBottomTab.mouseClicked(mouseX, mouseY, button) || settingsBottomTab.mouseClicked(mouseX, mouseY, button))) {
             return true;
         }
 
         if (viewMode == ViewMode.SETTINGS || viewMode == ViewMode.PLAYER) {
             if (viewMode == ViewMode.SETTINGS && settingsView.mouseClicked(panelX, panelY, mouseX, mouseY, button)) return true;
-            if (viewMode == ViewMode.PLAYER && button == 0 && playerStatsAbility != null) {
+            if (viewMode == ViewMode.PLAYER && GuiMouse.isLeft(button) && playerStatsAbility != null) {
                 AbilityDefinition ability = AbilityRegistry.def(playerStatsAbility);
                 if (ability != null) {
                     setTab(PanelTab.ABILITIES);
@@ -231,7 +234,7 @@ public final class StandaloneSkillsBookScreen extends Screen {
                 }
                 return true;
             }
-            if (viewMode == ViewMode.PLAYER && button == 0 && playerStatsSkill != null) {
+            if (viewMode == ViewMode.PLAYER && GuiMouse.isLeft(button) && playerStatsSkill != null) {
                 SkillDefinition skill = SkillRegistry.def(playerStatsSkill);
                 if (skill != null) {
                     setTab(PanelTab.SKILLS);
@@ -244,10 +247,10 @@ public final class StandaloneSkillsBookScreen extends Screen {
             return false;
         }
 
-        if (button == 1 && activeTab == PanelTab.SKILLS) {
+        if (GuiMouse.isRight(button) && activeTab == PanelTab.SKILLS) {
             return skillsList.mouseClicked(mouseX, mouseY, button) || super.mouseClicked(event, doubleClick);
         }
-        if (button == 0) {
+        if (GuiMouse.isLeft(button)) {
             if (skillsTab.mouseClicked(mouseX, mouseY, button) || abilitiesTab.mouseClicked(mouseX, mouseY, button)) {
                 return true;
             }
@@ -425,8 +428,8 @@ public final class StandaloneSkillsBookScreen extends Screen {
         gg.pose().pushMatrix();
         gg.pose().translate(x, y);
         gg.pose().scale(scale, scale);
-        gg.text(font, text, 0, 0, color, false);
-        if (bold) gg.text(font, text, 1, 0, color, false);
+        GuiText.text(gg, font, text, 0, 0, color, false);
+        if (bold) GuiText.text(gg, font, text, 1, 0, color, false);
         gg.pose().popMatrix();
     }
 

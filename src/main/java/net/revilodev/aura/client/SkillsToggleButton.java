@@ -30,7 +30,7 @@ public final class SkillsToggleButton extends AbstractButton {
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0 || !active || !visible || !isMouseOver(mouseX, mouseY)) return false;
+        if (!GuiMouse.isLeft(button) || !active || !visible || !isMouseOver(mouseX, mouseY)) return false;
         onPress(null);
         return true;
     }
@@ -39,7 +39,7 @@ public final class SkillsToggleButton extends AbstractButton {
     protected void extractContents(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
         boolean hovered = this.isMouseOver(mouseX, mouseY);
         Identifier tex = hovered ? texHover : texNormal;
-        gg.blit(tex, getX(), getY(), this.width, this.height, ((float)(0) / (this.width)), ((float)(0) / (this.height)), ((float)((0) + (this.width)) / (this.width)), ((float)((0) + (this.height)) / (this.height)));
+        GuiTexture.blit(gg, tex, getX(), getY(), this.width, this.height, ((float)(0) / (this.width)), ((float)(0) / (this.height)), ((float)((0) + (this.width)) / (this.width)), ((float)((0) + (this.height)) / (this.height)));
     }
 
     @Override

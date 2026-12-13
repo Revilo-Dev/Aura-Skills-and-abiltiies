@@ -1,5 +1,7 @@
 package net.revilodev.aura.client.skills;
 
+import net.revilodev.aura.client.GuiTexture;
+import net.revilodev.aura.client.GuiText;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
@@ -35,15 +37,15 @@ public final class SkillPanelHeaderRenderer {
         int width = width(font, text);
         int middleWidth = Math.max(0, width - (SLICE_WIDTH * 2));
 
-        gg.blit(HEADER_TEX, x, y, SLICE_WIDTH, TEXTURE_HEIGHT, ((float)(0) / (TEXTURE_WIDTH)), ((float)(0) / (TEXTURE_HEIGHT)), ((float)((0) + (SLICE_WIDTH)) / (TEXTURE_WIDTH)), ((float)((0) + (TEXTURE_HEIGHT)) / (TEXTURE_HEIGHT)));
+        GuiTexture.blit(gg, HEADER_TEX, x, y, SLICE_WIDTH, TEXTURE_HEIGHT, ((float)(0) / (TEXTURE_WIDTH)), ((float)(0) / (TEXTURE_HEIGHT)), ((float)((0) + (SLICE_WIDTH)) / (TEXTURE_WIDTH)), ((float)((0) + (TEXTURE_HEIGHT)) / (TEXTURE_HEIGHT)));
         if (middleWidth > 0) {
             gg.pose().pushMatrix();
             gg.pose().translate(x + SLICE_WIDTH, y);
             gg.pose().scale(middleWidth / 66.0F, 1.0F);
-            gg.blit(HEADER_TEX, 0, 0, 66, TEXTURE_HEIGHT, ((float)(SLICE_WIDTH) / (TEXTURE_WIDTH)), ((float)(0) / (TEXTURE_HEIGHT)), ((float)((SLICE_WIDTH) + (66)) / (TEXTURE_WIDTH)), ((float)((0) + (TEXTURE_HEIGHT)) / (TEXTURE_HEIGHT)));
+            GuiTexture.blit(gg, HEADER_TEX, 0, 0, 66, TEXTURE_HEIGHT, ((float)(SLICE_WIDTH) / (TEXTURE_WIDTH)), ((float)(0) / (TEXTURE_HEIGHT)), ((float)((SLICE_WIDTH) + (66)) / (TEXTURE_WIDTH)), ((float)((0) + (TEXTURE_HEIGHT)) / (TEXTURE_HEIGHT)));
             gg.pose().popMatrix();
         }
-        gg.blit(HEADER_TEX, x + width - SLICE_WIDTH, y, SLICE_WIDTH, TEXTURE_HEIGHT, ((float)(TEXTURE_WIDTH - SLICE_WIDTH) / (TEXTURE_WIDTH)), ((float)(0) / (TEXTURE_HEIGHT)), ((float)((TEXTURE_WIDTH - SLICE_WIDTH) + (SLICE_WIDTH)) / (TEXTURE_WIDTH)), ((float)((0) + (TEXTURE_HEIGHT)) / (TEXTURE_HEIGHT)));
+        GuiTexture.blit(gg, HEADER_TEX, x + width - SLICE_WIDTH, y, SLICE_WIDTH, TEXTURE_HEIGHT, ((float)(TEXTURE_WIDTH - SLICE_WIDTH) / (TEXTURE_WIDTH)), ((float)(0) / (TEXTURE_HEIGHT)), ((float)((TEXTURE_WIDTH - SLICE_WIDTH) + (SLICE_WIDTH)) / (TEXTURE_WIDTH)), ((float)((0) + (TEXTURE_HEIGHT)) / (TEXTURE_HEIGHT)));
 
         // scaled title
         int textX = x + HORIZONTAL_PADDING;
@@ -52,7 +54,7 @@ public final class SkillPanelHeaderRenderer {
         gg.pose().pushMatrix();
         gg.pose().translate(textX, textY);
         gg.pose().scale(TEXT_SCALE, TEXT_SCALE);
-        gg.text(font, text, 0, 0, TEXT_COLOR, false);
+        GuiText.text(gg, font, text, 0, 0, TEXT_COLOR, false);
         gg.pose().popMatrix();
     }
 }

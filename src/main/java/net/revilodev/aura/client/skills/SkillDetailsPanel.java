@@ -1,5 +1,8 @@
 package net.revilodev.aura.client.skills;
 
+import net.revilodev.aura.client.GuiTexture;
+import net.revilodev.aura.client.GuiText;
+import net.revilodev.aura.client.GuiMouse;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -90,7 +93,7 @@ public final class SkillDetailsPanel extends AbstractWidget {
 
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!visible || !active || button != 0) return false;
+        if (!visible || !active || !GuiMouse.isLeft(button)) return false;
         if (upgrade.visible && upgrade.active && upgrade.isMouseOver(mouseX, mouseY)) {
             upgrade.onPress(null);
             return true;
@@ -126,7 +129,7 @@ public final class SkillDetailsPanel extends AbstractWidget {
                 && level < skill.maxLevel()
                 && (creative || ps.points() > 0);
         boolean canDown = !editLocked && !AuraClientConfig.blockUpgradeDowngrade() && ps.canDowngrade(skill.id());
-        gg.blit(skill.icon(), x + 4, y + 4, HEADER_ICON_SIZE, HEADER_ICON_SIZE, ((float)(0) / (HEADER_ICON_SIZE)), ((float)(0) / (HEADER_ICON_SIZE)), ((float)((0) + (HEADER_ICON_SIZE)) / (HEADER_ICON_SIZE)), ((float)((0) + (HEADER_ICON_SIZE)) / (HEADER_ICON_SIZE)));
+        GuiTexture.blit(gg, skill.icon(), x + 4, y + 4, HEADER_ICON_SIZE, HEADER_ICON_SIZE, ((float)(0) / (HEADER_ICON_SIZE)), ((float)(0) / (HEADER_ICON_SIZE)), ((float)((0) + (HEADER_ICON_SIZE)) / (HEADER_ICON_SIZE)), ((float)((0) + (HEADER_ICON_SIZE)) / (HEADER_ICON_SIZE)));
         drawScaledText(gg, skill.title(), x + 18, y + 5, 0xFFFFFF, HEADER_TEXT_SCALE);
         drawScaledText(gg, "level: " + level + "/" + skill.maxLevel(), x + 18, y + 11, 0xD0D0D0, HEADER_TEXT_SCALE);
 
@@ -179,7 +182,7 @@ public final class SkillDetailsPanel extends AbstractWidget {
             gg.pose().pushMatrix();
             gg.pose().translate(x, yy);
             gg.pose().scale(SMALL_TEXT_SCALE, SMALL_TEXT_SCALE);
-            gg.text(mc.font, line, 0, 0, color, false);
+            GuiText.text(gg, mc.font, line, 0, 0, color, false);
             gg.pose().popMatrix();
             yy += Math.max(1, Mth.ceil(mc.font.lineHeight * SMALL_TEXT_SCALE));
         }
@@ -190,7 +193,7 @@ public final class SkillDetailsPanel extends AbstractWidget {
         gg.pose().pushMatrix();
         gg.pose().translate(x, y);
         gg.pose().scale(scale, scale);
-        gg.text(mc.font, text, 0, 0, color, false);
+        GuiText.text(gg, mc.font, text, 0, 0, color, false);
         gg.pose().popMatrix();
     }
 
@@ -256,7 +259,7 @@ public final class SkillDetailsPanel extends AbstractWidget {
         @Override
         protected void extractContents(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
             Identifier tex = !active ? TEX_UP_DISABLED : (isMouseOver(mouseX, mouseY) ? TEX_UP_HOVER : TEX_UP);
-            gg.blit(tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
+            GuiTexture.blit(gg, tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
             float scale = 0.70F;
             int sw = Math.max(1, Mth.ceil(mc.font.width(getMessage()) * scale));
             int sh = Math.max(1, Mth.ceil(mc.font.lineHeight * scale));
@@ -281,7 +284,7 @@ public final class SkillDetailsPanel extends AbstractWidget {
         @Override
         protected void extractContents(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
             Identifier tex = !active ? TEX_DOWN_DISABLED : (isMouseOver(mouseX, mouseY) ? TEX_DOWN_HOVER : TEX_DOWN);
-            gg.blit(tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
+            GuiTexture.blit(gg, tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
             float scale = 0.62F;
             int sw = Math.max(1, Mth.ceil(mc.font.width(getMessage()) * scale));
             int sh = Math.max(1, Mth.ceil(mc.font.lineHeight * scale));

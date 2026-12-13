@@ -203,7 +203,7 @@ public final class AuraBookSettingsModel {
 
     private Row action(String key, Runnable action) {
         return row("  " + Component.translatable(key).getString(), () -> Component.translatable("gui.aura.open").getString(), button -> {
-            if (button == 0) action.run();
+            if (GuiMouse.isLeft(button)) action.run();
         });
     }
 
@@ -220,7 +220,7 @@ public final class AuraBookSettingsModel {
 
     private Row levelUpInt(String key, IntGetter getter, IntSetter setter, int step, int min, int max) {
         return row("  " + Component.translatable(key).getString(), () -> Integer.toString(getter.get()), button -> {
-            int delta = button == 1 ? -step : step;
+            int delta = GuiMouse.isRight(button) ? -step : step;
             setter.set(clampInt(getter.get() + delta, min, max));
             saveLevelUpConfig();
         });
@@ -228,7 +228,7 @@ public final class AuraBookSettingsModel {
 
     private Row levelUpDouble(String key, DoubleGetter getter, DoubleSetter setter, double step, double min, double max) {
         return row("  " + Component.translatable(key).getString(), () -> String.format(Locale.ROOT, "%.2f", getter.get()), button -> {
-            double delta = button == 1 ? -step : step;
+            double delta = GuiMouse.isRight(button) ? -step : step;
             setter.set(Math.max(min, Math.min(max, getter.get() + delta)));
             saveLevelUpConfig();
         });

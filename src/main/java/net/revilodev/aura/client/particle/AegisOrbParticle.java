@@ -8,7 +8,7 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.core.particles.SimpleParticleType;
 
-public final class AegisOrbParticle extends SingleQuadParticle {
+public final class AegisOrbParticle extends GlowingParticle {
     private AegisOrbParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
         super(level, x, y, z, xSpeed, ySpeed, zSpeed, sprites.get(0, 1));
         this.friction = 1.0F;
@@ -22,8 +22,6 @@ public final class AegisOrbParticle extends SingleQuadParticle {
 
     protected SingleQuadParticle.Layer getLayer() { return SingleQuadParticle.Layer.TRANSLUCENT; }
 
-
-    public int getLightColor(float partialTick) { return 0xF000F0; }
 
     public static final class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;

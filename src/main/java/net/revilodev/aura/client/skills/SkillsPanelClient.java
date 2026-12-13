@@ -19,6 +19,8 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.revilodev.aura.CodexMod;
+import net.revilodev.aura.client.GuiMouse;
+import net.revilodev.aura.client.GuiText;
 import net.revilodev.aura.abilities.AbilitiesAttachments;
 import net.revilodev.aura.abilities.AbilityElement;
 import net.revilodev.aura.abilities.AbilityDefinition;
@@ -31,6 +33,7 @@ import net.revilodev.aura.client.AuraBookSettingsModel;
 import net.revilodev.aura.client.AuraSettingsView;
 import net.revilodev.aura.client.AuraClientConfig;
 import net.revilodev.aura.client.BottomPullTabButton;
+import net.revilodev.aura.client.GuiTexture;
 import net.revilodev.aura.client.PanelTab;
 import net.revilodev.aura.client.PanelTabButton;
 import net.revilodev.aura.client.PlayerStatsRenderer;
@@ -283,31 +286,31 @@ public final class SkillsPanelClient {
         if (AuraClientConfig.disableInventoryCodexBook() || AuraClientConfig.blockOpenSkillsAbilitiesPanel()) return;
         State st = STATES.get(event.getScreen());
         if (st == null) return;
-        if (event.getButton() != 0 && event.getButton() != 1) return;
+        if (!GuiMouse.isLeft(event.getButton()) && !GuiMouse.isRight(event.getButton())) return;
 
         double mouseX = event.getMouseX();
         double mouseY = event.getMouseY();
-        if (event.getButton() == 0 && st.btn != null && st.btn.visible && st.btn.active && st.btn.isMouseOver(mouseX, mouseY)) {
+        if (GuiMouse.isLeft(event.getButton()) && st.btn != null && st.btn.visible && st.btn.active && st.btn.isMouseOver(mouseX, mouseY)) {
             toggle(st);
             event.setCanceled(true);
             return;
         }
         if (!st.open) return;
-        if (event.getButton() == 0 && st.recipeBtn != null && st.recipeBtn.visible && st.recipeBtn.isMouseOver(mouseX, mouseY) && st.open) {
+        if (GuiMouse.isLeft(event.getButton()) && st.recipeBtn != null && st.recipeBtn.visible && st.recipeBtn.isMouseOver(mouseX, mouseY) && st.open) {
             closeAuraPanel(st);
             st.recipeBtn.onPress(null);
             event.setCanceled(true);
             return;
         }
-        if (event.getButton() == 0 && (st.skillsTab.mouseClicked(mouseX, mouseY, event.getButton()) || st.abilitiesTab.mouseClicked(mouseX, mouseY, event.getButton()))) {
+        if (GuiMouse.isLeft(event.getButton()) && (st.skillsTab.mouseClicked(mouseX, mouseY, event.getButton()) || st.abilitiesTab.mouseClicked(mouseX, mouseY, event.getButton()))) {
             event.setCanceled(true);
             return;
         }
-        if (event.getButton() == 0 && (st.playerBottomTab.mouseClicked(mouseX, mouseY, event.getButton()) || st.settingsBottomTab.mouseClicked(mouseX, mouseY, event.getButton()))) {
+        if (GuiMouse.isLeft(event.getButton()) && (st.playerBottomTab.mouseClicked(mouseX, mouseY, event.getButton()) || st.settingsBottomTab.mouseClicked(mouseX, mouseY, event.getButton()))) {
             event.setCanceled(true);
             return;
         }
-        if (event.getButton() == 0 && st.backTab.visible && st.backTab.active && st.backTab.isMouseOver(mouseX, mouseY)) {
+        if (GuiMouse.isLeft(event.getButton()) && st.backTab.visible && st.backTab.active && st.backTab.isMouseOver(mouseX, mouseY)) {
             st.backTab.onPress(null);
             event.setCanceled(true);
             return;
@@ -318,7 +321,7 @@ public final class SkillsPanelClient {
             return;
         }
         if (st.viewMode == ViewMode.PLAYER) {
-            if (event.getButton() == 0 && st.playerStatsAbility != null) {
+            if (GuiMouse.isLeft(event.getButton()) && st.playerStatsAbility != null) {
                 AbilityDefinition ability = AbilityRegistry.def(st.playerStatsAbility);
                 if (ability != null) {
                     setTab(st, PanelTab.ABILITIES);
@@ -328,7 +331,7 @@ public final class SkillsPanelClient {
                 event.setCanceled(true);
                 return;
             }
-            if (event.getButton() == 0 && st.playerStatsSkill != null) {
+            if (GuiMouse.isLeft(event.getButton()) && st.playerStatsSkill != null) {
                 SkillDefinition skill = SkillRegistry.def(st.playerStatsSkill);
                 if (skill != null) {
                     setTab(st, PanelTab.SKILLS);
@@ -613,8 +616,8 @@ public final class SkillsPanelClient {
         gg.pose().pushMatrix();
         gg.pose().translate(x, y);
         gg.pose().scale(scale, scale);
-        gg.text(mc.font, "+", 0, 0, 0xFFFFFFFF, false);
-        gg.text(mc.font, Integer.toString(points), mc.font.width("+") + 2, 0, color, false);
+        GuiText.text(gg, mc.font, "+", 0, 0, 0xFFFFFFFF, false);
+        GuiText.text(gg, mc.font, Integer.toString(points), mc.font.width("+") + 2, 0, color, false);
         gg.pose().popMatrix();
     }
 
@@ -622,7 +625,7 @@ public final class SkillsPanelClient {
         gg.pose().pushMatrix();
         gg.pose().translate(x, y);
         gg.pose().scale(size / 16.0F, size / 16.0F);
-        gg.blit(icon, 0, 0, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
+        GuiTexture.blit(gg, icon, 0, 0, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
         gg.pose().popMatrix();
     }
 
@@ -643,8 +646,8 @@ public final class SkillsPanelClient {
         gg.pose().pushMatrix();
         gg.pose().translate(x, y);
         gg.pose().scale(scale, scale);
-        gg.text(mc.font, text, 0, 0, color, false);
-        if (bold) gg.text(mc.font, text, 1, 0, color, false);
+        GuiText.text(gg, mc.font, text, 0, 0, color, false);
+        if (bold) GuiText.text(gg, mc.font, text, 1, 0, color, false);
         gg.pose().popMatrix();
     }
 
@@ -727,11 +730,11 @@ public final class SkillsPanelClient {
         int xpY = st.bg.getY() + 34;
         Identifier levelBar = Identifier.fromNamespaceAndPath("aura", "textures/gui/levelbar-small.png");
         Identifier levelBarProgress = Identifier.fromNamespaceAndPath("aura", "textures/gui/levelbar-small-progress.png");
-        gg.blit(levelBar, xpX, xpY, LEVEL_BAR_WIDTH, LEVEL_BAR_HEIGHT, 0.0F, 0.0F, 1.0F, 1.0F);
+        GuiTexture.blit(gg, levelBar, xpX, xpY, LEVEL_BAR_WIDTH, LEVEL_BAR_HEIGHT, 0.0F, 0.0F, 1.0F, 1.0F);
         float progress = Math.max(0.0F, Math.min(1.0F, LevelUpApi.getProgressToNextLevel(player)));
         int progressWidth = Math.round(LEVEL_BAR_WIDTH * progress);
         int progressSourceWidth = Math.round(LEVEL_BAR_TEXTURE_WIDTH * progress);
-        if (progressWidth > 0) gg.blit(levelBarProgress, xpX, xpY, progressWidth, LEVEL_BAR_HEIGHT, 0.0F, 0.0F,
+        if (progressWidth > 0) GuiTexture.blit(gg, levelBarProgress, xpX, xpY, progressWidth, LEVEL_BAR_HEIGHT, 0.0F, 0.0F,
                 (float) progressSourceWidth / LEVEL_BAR_TEXTURE_WIDTH, 1.0F);
         hoveredTooltip = drawAttributeRow(gg, hoveredTooltip, mc, mouseX, mouseY, textX, textY + lineH * 0, textRight, "Attack Damage", fmt(baseDamage), 0xFF8D8D8D, "Player attack-damage attribute");
         hoveredTooltip = drawAttributeRow(gg, hoveredTooltip, mc, mouseX, mouseY, textX, textY + lineH * 1, textRight, "Crit Power", fmt(critPower) + "x", 0xFFD580, "Critical Power skill");
@@ -831,7 +834,7 @@ public final class SkillsPanelClient {
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
 
-            gg.blit(PANEL_TEX, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
+            GuiTexture.blit(gg, PANEL_TEX, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
             SkillPanelHeaderRenderer.draw(
                     gg,
                     net.minecraft.client.Minecraft.getInstance().font,

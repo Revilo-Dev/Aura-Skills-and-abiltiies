@@ -72,10 +72,10 @@ public final class AuraSettingsView {
             int tabY = panelY + TAB_START_Y + index * (TAB_H + TAB_GAP);
             boolean selected = category == tab;
             int renderX = tabX + 1 - (selected ? 2 : 0);
-            graphics.blit(selected ? TAB_SELECTED_TEX : TAB_TEX, renderX, tabY, TAB_W, TAB_H, ((float)(0) / (TAB_W)), ((float)(0) / (TAB_H)), ((float)((0) + (TAB_W)) / (TAB_W)), ((float)((0) + (TAB_H)) / (TAB_H)));
+            GuiTexture.blit(graphics, selected ? TAB_SELECTED_TEX : TAB_TEX, renderX, tabY, TAB_W, TAB_H, ((float)(0) / (TAB_W)), ((float)(0) / (TAB_H)), ((float)((0) + (TAB_W)) / (TAB_W)), ((float)((0) + (TAB_H)) / (TAB_H)));
             Identifier icon = iconFor(tab);
             int iconSize = 16;
-            graphics.blit(icon, renderX + (TAB_W - iconSize) / 2, tabY + (TAB_H - iconSize) / 2, iconSize, iconSize, ((float)(0) / (iconSize)), ((float)(0) / (iconSize)), ((float)((0) + (iconSize)) / (iconSize)), ((float)((0) + (iconSize)) / (iconSize)));
+            GuiTexture.blit(graphics, icon, renderX + (TAB_W - iconSize) / 2, tabY + (TAB_H - iconSize) / 2, iconSize, iconSize, ((float)(0) / (iconSize)), ((float)(0) / (iconSize)), ((float)((0) + (iconSize)) / (iconSize)), ((float)((0) + (iconSize)) / (iconSize)));
             if (mouseX >= tabX && mouseX < tabX + TAB_W && mouseY >= tabY && mouseY < tabY + TAB_H) pendingTooltip = tab.title();
         }
 
@@ -92,13 +92,13 @@ public final class AuraSettingsView {
     }
 
     public boolean mouseClicked(int panelX, int panelY, double mouseX, double mouseY, int button) {
-        if (button != 0 && button != 1) return false;
+        if (!GuiMouse.isLeft(button) && !GuiMouse.isRight(button)) return false;
         int contentY = panelY + CONTENT_Y;
         for (int index = 0; index < AuraBookSettingsModel.SettingsCategory.values().length; index++) {
             int tabX = panelX - 31;
             int tabY = panelY + TAB_START_Y + index * (TAB_H + TAB_GAP);
             if (mouseX >= tabX && mouseX < tabX + TAB_W && mouseY >= tabY && mouseY < tabY + TAB_H) {
-                if (button == 0 && category != AuraBookSettingsModel.SettingsCategory.values()[index]) {
+                if (GuiMouse.isLeft(button) && category != AuraBookSettingsModel.SettingsCategory.values()[index]) {
                     category = AuraBookSettingsModel.SettingsCategory.values()[index];
                     scroll = 0;
                     refreshRows();
@@ -107,7 +107,7 @@ public final class AuraSettingsView {
             }
         }
 
-        if (button == 0 && isOverScrollbar(panelX, panelY, mouseX, mouseY) && maxScroll() > 0) {
+        if (GuiMouse.isLeft(button) && isOverScrollbar(panelX, panelY, mouseX, mouseY) && maxScroll() > 0) {
             scrollbarDragging = true;
             setScrollFromMouse(panelY, mouseY);
             return true;
@@ -130,13 +130,13 @@ public final class AuraSettingsView {
     }
 
     public boolean mouseDragged(int panelY, double mouseY, int button) {
-        if (!scrollbarDragging || button != 0) return false;
+        if (!scrollbarDragging || !GuiMouse.isLeft(button)) return false;
         setScrollFromMouse(panelY, mouseY);
         return true;
     }
 
     public boolean mouseReleased(int button) {
-        if (button != 0 || !scrollbarDragging) return false;
+        if (!GuiMouse.isLeft(button) || !scrollbarDragging) return false;
         scrollbarDragging = false;
         return true;
     }
@@ -192,7 +192,7 @@ public final class AuraSettingsView {
         if (!plainSection) {
 
             if (hovered) { }
-            graphics.blit(ROW_TEX, x, y, CONTENT_W, ROW_H, ((float)(0) / (CONTENT_W)), ((float)(0) / (ROW_H)), ((float)((0) + (CONTENT_W)) / (CONTENT_W)), ((float)((0) + (ROW_H)) / (ROW_H)));
+            GuiTexture.blit(graphics, ROW_TEX, x, y, CONTENT_W, ROW_H, ((float)(0) / (CONTENT_W)), ((float)(0) / (ROW_H)), ((float)((0) + (CONTENT_W)) / (CONTENT_W)), ((float)((0) + (ROW_H)) / (ROW_H)));
             if (hovered) { }
         }
 
@@ -205,7 +205,7 @@ public final class AuraSettingsView {
         int labelX = x + 7;
         if (row.icon() != null) {
             int iconSize = 16;
-            graphics.blit(row.icon(), labelX, y + (ROW_H - iconSize) / 2, iconSize, iconSize, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (iconSize)) / (16)), ((float)((0) + (iconSize)) / (16)));
+            GuiTexture.blit(graphics, row.icon(), labelX, y + (ROW_H - iconSize) / 2, iconSize, iconSize, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (iconSize)) / (16)), ((float)((0) + (iconSize)) / (16)));
             labelX += iconSize + 3;
         }
         int maxLabelWidth = valueX - labelX + 9;
@@ -225,8 +225,8 @@ public final class AuraSettingsView {
         graphics.pose().pushMatrix();
         graphics.pose().scale(scale, scale);
         float inverse = 1.0F / scale;
-        graphics.text(Minecraft.getInstance().font, text, (int) (x * inverse), (int) (y * inverse), color, false);
-        if (bold) graphics.text(Minecraft.getInstance().font, text, (int) (x * inverse) + 1, (int) (y * inverse), color, false);
+        GuiText.text(graphics, Minecraft.getInstance().font, text, (int) (x * inverse), (int) (y * inverse), color, false);
+        if (bold) GuiText.text(graphics, Minecraft.getInstance().font, text, (int) (x * inverse) + 1, (int) (y * inverse), color, false);
         graphics.pose().popMatrix();
     }
 

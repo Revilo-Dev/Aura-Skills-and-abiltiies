@@ -1,5 +1,8 @@
 package net.revilodev.aura.client.skills;
 
+import net.revilodev.aura.client.GuiTexture;
+import net.revilodev.aura.client.GuiText;
+import net.revilodev.aura.client.GuiMouse;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -162,7 +165,7 @@ public final class SkillListWidget extends AbstractWidget {
             Identifier tex = ps.canUnlock(node.def.id()) ? LINK_TEX : LINK_DISABLED_TEX;
             int linkX = x + (CELL_SIZE - LINK_WIDTH) / 2;
             int linkY = y - ((LINK_HEIGHT - GAP) / 2);
-            gg.blit(tex, linkX, linkY, LINK_WIDTH, LINK_HEIGHT, ((float)(0) / (LINK_WIDTH)), ((float)(0) / (LINK_HEIGHT)), ((float)((0) + (LINK_WIDTH)) / (LINK_WIDTH)), ((float)((0) + (LINK_HEIGHT)) / (LINK_HEIGHT)));
+            GuiTexture.blit(gg, tex, linkX, linkY, LINK_WIDTH, LINK_HEIGHT, ((float)(0) / (LINK_WIDTH)), ((float)(0) / (LINK_HEIGHT)), ((float)((0) + (LINK_WIDTH)) / (LINK_WIDTH)), ((float)((0) + (LINK_HEIGHT)) / (LINK_HEIGHT)));
         }
 
         for (Node node : nodes) {
@@ -200,7 +203,7 @@ public final class SkillListWidget extends AbstractWidget {
             drawScaledTile(gg, tex, -CELL_SIZE / 2, -CELL_SIZE / 2, CELL_SIZE, CELL_SIZE);
             int iconX = -ICON_SIZE / 2;
             int iconY = -ICON_SIZE / 2;
-            gg.blit(def.icon(), iconX, iconY, ICON_SIZE, ICON_SIZE, ((float)(0) / (ICON_SIZE)), ((float)(0) / (ICON_SIZE)), ((float)((0) + (ICON_SIZE)) / (ICON_SIZE)), ((float)((0) + (ICON_SIZE)) / (ICON_SIZE)));
+            GuiTexture.blit(gg, def.icon(), iconX, iconY, ICON_SIZE, ICON_SIZE, ((float)(0) / (ICON_SIZE)), ((float)(0) / (ICON_SIZE)), ((float)((0) + (ICON_SIZE)) / (ICON_SIZE)), ((float)((0) + (ICON_SIZE)) / (ICON_SIZE)));
             gg.pose().popMatrix();
             if (hovered) {
                 currentHoveredSkill = def.id();
@@ -238,7 +241,7 @@ public final class SkillListWidget extends AbstractWidget {
     }
 
     public boolean mouseClicked(double mx, double my, int button) {
-        if (!visible || !active || (button != 0 && button != 1) || !isMouseOver(mx, my) || mc.player == null) return false;
+        if (!visible || !active || (!GuiMouse.isLeft(button) && !GuiMouse.isRight(button)) || !isMouseOver(mx, my) || mc.player == null) return false;
         Node node = nodeAt(mx, my);
         if (node == null) {
             selected = null;
@@ -257,10 +260,10 @@ public final class SkillListWidget extends AbstractWidget {
         if (onClick != null) onClick.accept(node.def);
         if (!AuraClientConfig.skillEnabled(node.def.id())) return true;
         if (CodexAttributes.isAbilitySkillEditLocked(mc.player)) return true;
-        if (button == 0) {
+        if (GuiMouse.isLeft(button)) {
             net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new SkillsNetwork.SkillActionPayload(node.def.id().ordinal(), true));
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENCHANTMENT_TABLE_USE, 0.8F));
-        } else if (button == 1) {
+        } else if (GuiMouse.isRight(button)) {
             net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new SkillsNetwork.SkillActionPayload(node.def.id().ordinal(), false));
         }
         return true;
@@ -311,7 +314,7 @@ public final class SkillListWidget extends AbstractWidget {
         gg.pose().pushMatrix();
         gg.pose().translate(x, y);
         gg.pose().scale(w / 26.0F, h / 26.0F);
-        gg.blit(tex, 0, 0, 26, 26, ((float)(0) / (26)), ((float)(0) / (26)), ((float)((0) + (26)) / (26)), ((float)((0) + (26)) / (26)));
+        GuiTexture.blit(gg, tex, 0, 0, 26, 26, ((float)(0) / (26)), ((float)(0) / (26)), ((float)((0) + (26)) / (26)), ((float)((0) + (26)) / (26)));
         gg.pose().popMatrix();
     }
 
@@ -319,7 +322,7 @@ public final class SkillListWidget extends AbstractWidget {
         gg.pose().pushMatrix();
         gg.pose().translate(x, y);
         gg.pose().scale(size / 16.0F, size / 16.0F);
-        gg.blit(tex, 0, 0, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
+        GuiTexture.blit(gg, tex, 0, 0, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
         gg.pose().popMatrix();
     }
 
@@ -327,7 +330,7 @@ public final class SkillListWidget extends AbstractWidget {
         gg.pose().pushMatrix();
         gg.pose().translate(x, y);
         gg.pose().scale(scale, scale);
-        gg.text(mc.font, text, 0, 0, color, false);
+        GuiText.text(gg, mc.font, text, 0, 0, color, false);
         gg.pose().popMatrix();
     }
 

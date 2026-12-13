@@ -1,7 +1,5 @@
 package net.revilodev.aura.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -10,12 +8,8 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.revilodev.aura.particle.FireAuraEffectSettings;
-import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
-public final class FireAuraEmberParticle extends SingleQuadParticle {
+public final class FireAuraEmberParticle extends GlowingParticle {
     private static volatile FireAuraEffectSettings settings = FireAuraEffectSettings.DEFAULT;
     private final float initialAlpha;
 
@@ -54,26 +48,6 @@ public final class FireAuraEmberParticle extends SingleQuadParticle {
     }
 
 
-    public int getLightColor(float partialTick) {
-        return 0xF000F0;
-    }
-
-
-    public void render(VertexConsumer buffer, Camera camera, float partialTick) {
-        Quaternionf rotation = new Quaternionf();
-        this.getFacingCameraMode().setRotation(rotation, camera, partialTick);
-        if (this.roll != 0.0F) rotation.rotateZ(Mth.lerp(partialTick, this.oRoll, this.roll));
-
-        Vec3 cameraPosition = camera.position();
-        float x = (float) (Mth.lerp(partialTick, this.xo, this.x) - cameraPosition.x());
-        float y = (float) (Mth.lerp(partialTick, this.yo, this.y) - cameraPosition.y());
-        float z = (float) (Mth.lerp(partialTick, this.zo, this.z) - cameraPosition.z());
-        int light = this.getLightColor(partialTick);
-        float coreSize = this.getQuadSize(partialTick);
-        renderQuad(buffer, rotation, x, y, z, coreSize * 2.3F, this.alpha * 0.16F, light);
-        renderQuad(buffer, rotation, x, y, z, coreSize, this.alpha, light);
-    }
-
     @Override
     public void tick() {
         double previousX = this.x;
@@ -93,22 +67,6 @@ public final class FireAuraEmberParticle extends SingleQuadParticle {
 
     private float randomBetween(float min, float max) {
         return min + this.random.nextFloat() * (max - min);
-    }
-
-    private void renderQuad(VertexConsumer buffer, Quaternionf rotation, float x, float y, float z, float size, float alpha, int light) {
-        renderVertex(buffer, rotation, x, y, z, size, -size, this.getU1(), this.getV1(), alpha, light);
-        renderVertex(buffer, rotation, x, y, z, size, size, this.getU1(), this.getV0(), alpha, light);
-        renderVertex(buffer, rotation, x, y, z, -size, size, this.getU0(), this.getV0(), alpha, light);
-        renderVertex(buffer, rotation, x, y, z, -size, -size, this.getU0(), this.getV1(), alpha, light);
-    }
-
-    private void renderVertex(VertexConsumer buffer, Quaternionf rotation, float x, float y, float z,
-                              float xOffset, float yOffset, float u, float v, float alpha, int light) {
-        Vector3f position = new Vector3f(xOffset, yOffset, 0.0F).rotate(rotation).add(x, y, z);
-        buffer.addVertex(position.x(), position.y(), position.z())
-                .setUv(u, v)
-                .setColor(this.rCol, this.gCol, this.bCol, alpha)
-                .setLight(light);
     }
 
     public static final class Provider implements ParticleProvider<SimpleParticleType> {

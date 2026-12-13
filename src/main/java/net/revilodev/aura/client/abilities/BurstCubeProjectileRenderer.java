@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.revilodev.aura.CodexMod;
 import net.revilodev.aura.abilities.AbilityElement;
@@ -86,7 +87,12 @@ public final class BurstCubeProjectileRenderer extends EntityRenderer<BurstCubeP
     }
 
     private static void addVertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, float r, float g, float b) {
-        consumer.addVertex(pose, x, y, z).setColor(r, g, b, 1.0F).setUv(0.5F, 0.5F).setLight(0xF000F0);
+        consumer.addVertex(pose, x, y, z)
+                .setColor(r, g, b, 1.0F)
+                .setUv(0.5F, 0.5F)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(0xF000F0)
+                .setNormal(pose, 0.0F, 0.0F, 1.0F);
     }
 
     public static final class State extends EntityRenderState {

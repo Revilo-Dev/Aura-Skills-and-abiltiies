@@ -1,5 +1,7 @@
 package net.revilodev.aura.client.toast;
 
+import net.revilodev.aura.client.GuiTexture;
+import net.revilodev.aura.client.GuiText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -99,10 +101,10 @@ public final class SkillPointToast implements Toast {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long time) {
-        graphics.blit(TEXTURE, 0, 0, width(), height(), 0.0F, 0.0F, width(), height());
+        GuiTexture.blit(graphics, TEXTURE, 0, 0, width(), height(), 0.0F, 0.0F, 1.0F, 1.0F);
         if (icon != null) graphics.item(new ItemStack(icon), 6, 6);
-        graphics.text(font, title, 30, 7, TITLE_COLOR, false);
-        graphics.text(font, subtitle, 30, 18, SUBTITLE_COLOR, false);
+        GuiText.text(graphics, font, title, 30, 7, TITLE_COLOR, false);
+        GuiText.text(graphics, font, subtitle, 30, 18, SUBTITLE_COLOR, false);
     }
 
     @Override

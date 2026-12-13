@@ -93,13 +93,13 @@ public final class CodexClientMod {
         event.registerMobEffect(new IClientMobEffectExtensions() {
             @Override
             public boolean extractHudIcon(MobEffectInstance instance, net.minecraft.client.gui.Hud hud, GuiGraphicsExtractor graphics, int x, int y, int width, int height, int z) {
-                graphics.blit(electrocutedIcon(instance), x + 3, y + 3, 18, 18, 0.0F, 0.0F, 18, 18);
+                GuiTexture.blit(graphics, electrocutedIcon(instance), x + 3, y + 3, 18, 18, 0.0F, 0.0F, 1.0F, 1.0F);
                 return true;
             }
 
             @Override
             public boolean extractInventoryIcon(MobEffectInstance instance, AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, int x, int y, int width, int height, int blitOffset) {
-                graphics.blit(electrocutedIcon(instance), x, y + 7, 18, 18, 0.0F, 0.0F, 18, 18);
+                GuiTexture.blit(graphics, electrocutedIcon(instance), x, y + 7, 18, 18, 0.0F, 0.0F, 1.0F, 1.0F);
                 return true;
             }
         }, CodexMobEffects.ELECTROCUTED);

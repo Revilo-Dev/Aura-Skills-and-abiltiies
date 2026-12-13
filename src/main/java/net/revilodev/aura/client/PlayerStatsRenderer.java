@@ -37,7 +37,6 @@ public final class PlayerStatsRenderer {
     private static final ResourceKey<Enchantment> ABILITY_POWER_ENCHANT = enchantmentKey("ability_power");
     private static final Identifier LEVEL_BAR_TEX = Identifier.fromNamespaceAndPath("aura", "textures/gui/levelbar-small.png");
     private static final Identifier LEVEL_BAR_PROGRESS_TEX = Identifier.fromNamespaceAndPath("aura", "textures/gui/levelbar-small-progress.png");
-    private static final Identifier LEVEL_BAR_CHANGE_TEX = Identifier.fromNamespaceAndPath("aura", "textures/gui/levelbar-small-progress-change.png");
     private static final int LEVEL_BAR_WIDTH = 95;
     private static final int LEVEL_BAR_TEXTURE_WIDTH = 95;
     private static final int LEVEL_BAR_HEIGHT = 5;
@@ -74,16 +73,16 @@ public final class PlayerStatsRenderer {
         int xpY = panelY + 28;
         long xpCurrent = LevelUpApi.getXpIntoCurrentLevel(player);
         long xpMaximum = Math.max(1L, LevelUpApi.getXpNeededForNextLevel(player));
-        graphics.blit(LEVEL_BAR_TEX, xpX, xpY, LEVEL_BAR_WIDTH, LEVEL_BAR_HEIGHT, 0.0F, 0.0F, 1.0F, 1.0F);
+        GuiTexture.blit(graphics, LEVEL_BAR_TEX, xpX, xpY, LEVEL_BAR_WIDTH, LEVEL_BAR_HEIGHT, 0.0F, 0.0F, 1.0F, 1.0F);
         float progress = Math.max(0.0F, Math.min(1.0F, LevelUpApi.getProgressToNextLevel(player)));
         BarProgress barProgress = updateLevelBarProgress(player, progress);
         int changeWidth = Math.round(LEVEL_BAR_WIDTH * barProgress.change());
         int changeSourceWidth = Math.round(LEVEL_BAR_TEXTURE_WIDTH * barProgress.change());
-        if (changeWidth > 0) graphics.blit(LEVEL_BAR_CHANGE_TEX, xpX, xpY, changeWidth, LEVEL_BAR_HEIGHT, 0.0F, 0.0F,
+        if (changeWidth > 0) GuiTexture.blit(graphics, LEVEL_BAR_PROGRESS_TEX, xpX, xpY, changeWidth, LEVEL_BAR_HEIGHT, 0.0F, 0.0F,
                 (float) changeSourceWidth / LEVEL_BAR_TEXTURE_WIDTH, 1.0F);
         int progressWidth = Math.round(LEVEL_BAR_WIDTH * barProgress.main());
         int progressSourceWidth = Math.round(LEVEL_BAR_TEXTURE_WIDTH * barProgress.main());
-        if (progressWidth > 0) graphics.blit(LEVEL_BAR_PROGRESS_TEX, xpX, xpY, progressWidth, LEVEL_BAR_HEIGHT, 0.0F, 0.0F,
+        if (progressWidth > 0) GuiTexture.blit(graphics, LEVEL_BAR_PROGRESS_TEX, xpX, xpY, progressWidth, LEVEL_BAR_HEIGHT, 0.0F, 0.0F,
                 (float) progressSourceWidth / LEVEL_BAR_TEXTURE_WIDTH, 1.0F);
         boolean xpBarHovered = mouseX >= xpX && mouseX <= xpX + LEVEL_BAR_WIDTH && mouseY >= xpY && mouseY <= xpY + LEVEL_BAR_HEIGHT;
 
@@ -366,7 +365,7 @@ public final class PlayerStatsRenderer {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
         graphics.pose().scale(scale, scale);
-        graphics.text(minecraft.font, text, 0, 0, color, false);
+        GuiText.text(graphics, minecraft.font, text, 0, 0, color, false);
         graphics.pose().popMatrix();
     }
 
@@ -374,7 +373,7 @@ public final class PlayerStatsRenderer {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
         graphics.pose().scale(0.5F, 0.5F);
-        graphics.blit(icon, 0, 0, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
+        GuiTexture.blit(graphics, icon, 0, 0, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
         graphics.pose().popMatrix();
     }
 

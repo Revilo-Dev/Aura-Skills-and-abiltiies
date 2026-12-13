@@ -1,5 +1,7 @@
 package net.revilodev.aura.client.abilities;
 
+import net.revilodev.aura.client.GuiTexture;
+import net.revilodev.aura.client.GuiText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -42,9 +44,6 @@ public final class AbilityHudOverlay {
             Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/hud/abilitybar-souls.png");
     private static final Identifier SOUL_BAR_FILL_TEX =
             Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/hud/abilitybar-souls-bar.png");
-    private static final Identifier SOUL_BAR_CHANGE_TEX =
-            Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/levelbar-small-progress-change.png");
-    private static final int SOUL_BAR_CHANGE_TEXTURE_WIDTH = 95;
     private static final Identifier JUMP_ICON_TEX =
             Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/hud/jump-icon.png");
     private static final int GRID_COLUMNS = 4;
@@ -111,25 +110,25 @@ public final class AbilityHudOverlay {
         } else {
             int barWidth = soulbar ? BAR_FULL_WIDTH : Math.min(BAR_FULL_WIDTH, 2 + displayed.size() * SLOT_STEP);
             if (soulbar) drawSoulbar(gg, origin.x, origin.y, abilities.souls(), abilities.maxSouls());
-            else gg.blit(ABILITY_BAR_TEX, origin.x, origin.y, barWidth, BAR_HEIGHT, ((float)(0) / (BAR_FULL_WIDTH)), ((float)(0) / (BAR_HEIGHT)), ((float)((0) + (barWidth)) / (BAR_FULL_WIDTH)), ((float)((0) + (BAR_HEIGHT)) / (BAR_HEIGHT)));
+            else GuiTexture.blit(gg, ABILITY_BAR_TEX, origin.x, origin.y, barWidth, BAR_HEIGHT, ((float)(0) / (BAR_FULL_WIDTH)), ((float)(0) / (BAR_HEIGHT)), ((float)((0) + (barWidth)) / (BAR_FULL_WIDTH)), ((float)((0) + (BAR_HEIGHT)) / (BAR_HEIGHT)));
             for (int i = 0; i < displayed.size(); i++) {
                 int slotX = origin.x + 1 + i * SLOT_STEP;
                 int slotY = origin.y + 1;
                 drawAbility(gg, mc.font, slotX, slotY, displayed.get(i), abilities, skills, false, false);
                 if (displayed.get(i) == AbilityKeybinds.altSelection()) {
-                    gg.blit(ABILITY_BAR_SELECTOR_TEX, slotX - 2, slotY - 2, SELECTOR_WIDTH, SELECTOR_HEIGHT, ((float)(0) / (SELECTOR_WIDTH)), ((float)(0) / (SELECTOR_HEIGHT)), ((float)((0) + (SELECTOR_WIDTH)) / (SELECTOR_WIDTH)), ((float)((0) + (SELECTOR_HEIGHT)) / (SELECTOR_HEIGHT)));
+                    GuiTexture.blit(gg, ABILITY_BAR_SELECTOR_TEX, slotX - 2, slotY - 2, SELECTOR_WIDTH, SELECTOR_HEIGHT, ((float)(0) / (SELECTOR_WIDTH)), ((float)(0) / (SELECTOR_HEIGHT)), ((float)((0) + (SELECTOR_WIDTH)) / (SELECTOR_WIDTH)), ((float)((0) + (SELECTOR_HEIGHT)) / (SELECTOR_HEIGHT)));
                 }
             }
         }
     }
 
     private static void drawSoulbar(GuiGraphicsExtractor gg, int x, int y, int souls, int maxSouls) {
-        gg.blit(SOUL_BAR_TEX, x, y, 82, 30, ((float)(0) / (82)), ((float)(0) / (30)), ((float)((0) + (82)) / (82)), ((float)((0) + (30)) / (30)));
+        GuiTexture.blit(gg, SOUL_BAR_TEX, x, y, 82, 30, ((float)(0) / (82)), ((float)(0) / (30)), ((float)((0) + (82)) / (82)), ((float)((0) + (30)) / (30)));
         SoulBarProgress barProgress = updateSoulChangeValue(souls, maxSouls);
         int fillWidth = Math.round(78.0F * barProgress.main());
         int changeWidth = Math.round(78.0F * barProgress.change());
-        if (changeWidth > 0) gg.blit(SOUL_BAR_CHANGE_TEX, x + 2, y + 23, changeWidth, 5, ((float)(0) / (SOUL_BAR_CHANGE_TEXTURE_WIDTH)), ((float)(0) / (5)), ((float)((0) + (changeWidth)) / (SOUL_BAR_CHANGE_TEXTURE_WIDTH)), ((float)((0) + (5)) / (5)));
-        if (fillWidth > 0) gg.blit(SOUL_BAR_FILL_TEX, x + 2, y + 23, fillWidth, 5, ((float)(2) / (82)), ((float)(23) / (30)), ((float)((2) + (fillWidth)) / (82)), ((float)((23) + (5)) / (30)));
+        if (changeWidth > 0) GuiTexture.blit(gg, SOUL_BAR_FILL_TEX, x + 2, y + 23, changeWidth, 5, ((float)(2) / (82)), ((float)(23) / (30)), ((float)((2) + (changeWidth)) / (82)), ((float)((23) + (5)) / (30)));
+        if (fillWidth > 0) GuiTexture.blit(gg, SOUL_BAR_FILL_TEX, x + 2, y + 23, fillWidth, 5, ((float)(2) / (82)), ((float)(23) / (30)), ((float)((2) + (fillWidth)) / (82)), ((float)((23) + (5)) / (30)));
         String soulText = Integer.toString(souls);
         Font font = Minecraft.getInstance().font;
         float textScale = 0.8F;
@@ -191,7 +190,7 @@ public final class AbilityHudOverlay {
         int x = gg.guiWidth() / 2 - 3;
         int y = gg.guiHeight() / 2 + 10;
         for (int charge = 0; charge < count; charge++) {
-            gg.blit(JUMP_ICON_TEX, x, y + charge * 5, 6, 5, ((float)(0) / (6)), ((float)(0) / (5)), ((float)((0) + (6)) / (6)), ((float)((0) + (5)) / (5)));
+            GuiTexture.blit(gg, JUMP_ICON_TEX, x, y + charge * 5, 6, 5, ((float)(0) / (6)), ((float)(0) / (5)), ((float)((0) + (6)) / (6)), ((float)((0) + (5)) / (5)));
         }
     }
 
@@ -261,7 +260,7 @@ public final class AbilityHudOverlay {
         AbilityDefinition def = AbilityRegistry.def(id);
         if (def != null) {
             boolean finalForm = AbilityConfig.ultimateAbilitiesEnabled() && abilities.rank(id.core()) >= id.core().maxRank();
-            gg.blit(id.iconTexture(finalForm), drawX + 2, y + 2, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
+            GuiTexture.blit(gg, id.iconTexture(finalForm), drawX + 2, y + 2, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
         }
 
         // cooldown fill
@@ -274,7 +273,7 @@ public final class AbilityHudOverlay {
             gg.fill(drawX + 2, y + 18 - overlay, drawX + 18, y + 18, 0xA0000000);
             if (AbilityConfig.hudTimerText()) {
                 String text = remaining > 20 ? Integer.toString((int) Math.ceil(remaining / 20.0D)) : String.format(java.util.Locale.ROOT, "%.1f", remaining / 20.0D);
-                gg.centeredText(font, text, drawX + 10, y + 6, 0xFFFFFF);
+                GuiText.text(gg, font, text, drawX + 10 - font.width(text) / 2, y + 6, 0xFFFFFF, false);
             }
         }
 
@@ -308,11 +307,11 @@ public final class AbilityHudOverlay {
 
     private static void drawOutlinedText(GuiGraphicsExtractor gg, Font font, String text, int x, int y, int color, int outlineColor) {
         // simple pixel outline
-        gg.text(font, text, x - 1, y, outlineColor, false);
-        gg.text(font, text, x + 1, y, outlineColor, false);
-        gg.text(font, text, x, y - 1, outlineColor, false);
-        gg.text(font, text, x, y + 1, outlineColor, false);
-        gg.text(font, text, x, y, color, false);
+        GuiText.text(gg, font, text, x - 1, y, outlineColor, false);
+        GuiText.text(gg, font, text, x + 1, y, outlineColor, false);
+        GuiText.text(gg, font, text, x, y - 1, outlineColor, false);
+        GuiText.text(gg, font, text, x, y + 1, outlineColor, false);
+        GuiText.text(gg, font, text, x, y, color, false);
     }
 
     private static FailureState activeFailure(AbilityId id) {

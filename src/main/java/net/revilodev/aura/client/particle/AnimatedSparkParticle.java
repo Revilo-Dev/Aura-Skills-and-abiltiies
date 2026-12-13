@@ -8,7 +8,7 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.core.particles.SimpleParticleType;
 
-public final class AnimatedSparkParticle extends SingleQuadParticle {
+public final class AnimatedSparkParticle extends GlowingParticle {
     private final SpriteSet sprites;
 
     private AnimatedSparkParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
@@ -29,10 +29,6 @@ public final class AnimatedSparkParticle extends SingleQuadParticle {
         return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
-
-    public int getLightColor(float partialTick) {
-        return 0xF000F0;
-    }
 
     @Override
     public void tick() {

@@ -8,6 +8,8 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.neoforged.fml.loading.FMLPaths;
+import net.revilodev.aura.client.GuiText;
+import net.revilodev.aura.client.GuiMouse;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -123,11 +125,11 @@ public final class LevelUpConfigScreen extends Screen {
             Row row = rows.get(i);
             boolean hovered = mouseX >= xLeft && mouseX <= xRight && mouseY >= y && mouseY <= y + ROW_H - 1;
             int labelColor = row.section ? 0xFFE08A : (hovered ? 0xFFFF55 : 0xFFFFFF);
-            gg.text(font, row.label(), xLeft, y + 2, labelColor, false);
+            GuiText.text(gg, font, row.label(), xLeft, y + 2, labelColor, false);
             if (row.textInput) continue;
             String state = row.currentState();
                 int stateW = font.width(state);
-                gg.text(font, state, xRight - stateW, y + 2, 0x6AB2FF, false);
+                GuiText.text(gg, font, state, xRight - stateW, y + 2, 0x6AB2FF, false);
         }
         gg.disableScissor();
         super.extractRenderState(gg, mouseX, mouseY, partialTick);
@@ -139,12 +141,12 @@ public final class LevelUpConfigScreen extends Screen {
         double mouseX = event.x();
         double mouseY = event.y();
         int button = event.button();
-        if (button == 0 || button == 1) {
+        if (GuiMouse.isLeft(button) || GuiMouse.isRight(button)) {
             int index = (int) ((mouseY - TOP + scroll) / ROW_H);
             if (index >= 0 && index < rows.size()) {
                 Row row = rows.get(index);
                 if (!row.section && !row.textInput) {
-                    row.adjust(button == 0 ? 1 : -1);
+                    row.adjust(GuiMouse.isLeft(button) ? 1 : -1);
                     save();
                     return true;
                 }

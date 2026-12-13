@@ -1,5 +1,8 @@
 package net.revilodev.aura.client.abilities;
 
+import net.revilodev.aura.client.GuiTexture;
+import net.revilodev.aura.client.GuiText;
+import net.revilodev.aura.client.GuiMouse;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -237,7 +240,7 @@ public final class AbilityListWidget extends AbstractWidget {
             Identifier tex = abilities.canUpgrade(node.def.id(), creative) || abilities.unlocked(node.def.id()) ? LINK_TEX : LINK_DISABLED_TEX;
             int linkX = x + (CELL_SIZE - LINK_WIDTH) / 2;
             int linkY = y - ((LINK_HEIGHT - GAP) / 2);
-            gg.blit(tex, linkX, linkY, LINK_WIDTH, LINK_HEIGHT, ((float)(0) / (LINK_WIDTH)), ((float)(0) / (LINK_HEIGHT)), ((float)((0) + (LINK_WIDTH)) / (LINK_WIDTH)), ((float)((0) + (LINK_HEIGHT)) / (LINK_HEIGHT)));
+            GuiTexture.blit(gg, tex, linkX, linkY, LINK_WIDTH, LINK_HEIGHT, ((float)(0) / (LINK_WIDTH)), ((float)(0) / (LINK_HEIGHT)), ((float)((0) + (LINK_WIDTH)) / (LINK_WIDTH)), ((float)((0) + (LINK_HEIGHT)) / (LINK_HEIGHT)));
         }
 
         for (Node node : nodes) {
@@ -284,9 +287,9 @@ public final class AbilityListWidget extends AbstractWidget {
             gg.pose().translate(x + CELL_SIZE / 2.0F + shakeX, y + CELL_SIZE / 2.0F);
             gg.pose().scale(hoverScale, hoverScale);
             drawScaledTile(gg, tex, -CELL_SIZE / 2, -CELL_SIZE / 2, CELL_SIZE, CELL_SIZE);
-            gg.blit(def.id().iconTexture(finalForm), -CELL_SIZE / 2 + 3, -CELL_SIZE / 2 + 3, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
+            GuiTexture.blit(gg, def.id().iconTexture(finalForm), -CELL_SIZE / 2 + 3, -CELL_SIZE / 2 + 3, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
             if (affinityLocked) {
-                gg.blit(LOCKED_TEX, -CELL_SIZE / 2 + 3, -CELL_SIZE / 2 + 3, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
+                GuiTexture.blit(gg, LOCKED_TEX, -CELL_SIZE / 2 + 3, -CELL_SIZE / 2 + 3, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
             }
             gg.pose().popMatrix();
             if (!creative && primary && AbilityConfig.switchCooldownsEnabled() && switchCooldown > 0) {
@@ -294,7 +297,7 @@ public final class AbilityListWidget extends AbstractWidget {
                 String remaining = ((switchCooldown + 19) / 20) + "s";
                 int textX = x + shakeX + (CELL_SIZE - mc.font.width(remaining)) / 2;
                 int textY = y + (CELL_SIZE - mc.font.lineHeight) / 2;
-                gg.text(mc.font, remaining, textX, textY, 0xFFFFFFFF, true);
+                GuiText.text(gg, mc.font, remaining, textX, textY, 0xFFFFFFFF, true);
             }
             if (hovered) {
                 hoveredAbility = def.id();
@@ -338,7 +341,7 @@ public final class AbilityListWidget extends AbstractWidget {
     }
 
     public boolean mouseClicked(double mx, double my, int button) {
-        if (!visible || !active || (button != 0 && button != 1) || !isMouseOver(mx, my) || mc.player == null) return false;
+        if (!visible || !active || (!GuiMouse.isLeft(button) && !GuiMouse.isRight(button)) || !isMouseOver(mx, my) || mc.player == null) return false;
         Node node = nodeAt(mx, my);
         if (node == null) {
             selected = null;
@@ -362,21 +365,21 @@ public final class AbilityListWidget extends AbstractWidget {
             return true;
         }
         if (isCore) {
-            if (button == 0 && !abilities.canUpgrade(node.def.id(), mc.player.isCreative())) {
+            if (GuiMouse.isLeft(button) && !abilities.canUpgrade(node.def.id(), mc.player.isCreative())) {
                 reject(node.def.id());
                 return true;
             }
-            if (button == 1 && !abilities.canDowngrade(node.def.id())) {
+            if (GuiMouse.isRight(button) && !abilities.canDowngrade(node.def.id())) {
                 reject(node.def.id());
                 return true;
             }
-            if (button == 0) {
+            if (GuiMouse.isLeft(button)) {
                 net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(0, node.def.id().ordinal()));
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENCHANTMENT_TABLE_USE, 0.8F));
-            } else if (button == 1) {
+            } else if (GuiMouse.isRight(button)) {
                 net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilitiesNetwork.AbilityActionPayload(1, node.def.id().ordinal()));
             }
-        } else if (isSpecialization && button == 0) {
+        } else if (isSpecialization && GuiMouse.isLeft(button)) {
             AbilityId current = abilities.selectedSpecialization(node.def.id().element());
             boolean cooldownActive = !mc.player.isCreative()
                     && ((AbilityConfig.switchCooldownsEnabled() && abilities.switchCooldownTicks(node.def.id().core()) > 0)
@@ -434,7 +437,7 @@ public final class AbilityListWidget extends AbstractWidget {
     }
 
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (!visible || !active || button != 0) return false;
+        if (!visible || !active || !GuiMouse.isLeft(button)) return false;
         if (!dragging && !isMouseOver(mouseX, mouseY)) return false;
         dragging = true;
 
@@ -452,7 +455,7 @@ public final class AbilityListWidget extends AbstractWidget {
         gg.pose().pushMatrix();
         gg.pose().translate(x, y);
         gg.pose().scale(w / 26.0F, h / 26.0F);
-        gg.blit(tex, 0, 0, 26, 26, ((float)(0) / (26)), ((float)(0) / (26)), ((float)((0) + (26)) / (26)), ((float)((0) + (26)) / (26)));
+        GuiTexture.blit(gg, tex, 0, 0, 26, 26, ((float)(0) / (26)), ((float)(0) / (26)), ((float)((0) + (26)) / (26)), ((float)((0) + (26)) / (26)));
         gg.pose().popMatrix();
     }
 
@@ -460,7 +463,7 @@ public final class AbilityListWidget extends AbstractWidget {
         gg.pose().pushMatrix();
         gg.pose().translate(x, y);
         gg.pose().scale(size / 16.0F, size / 16.0F);
-        gg.blit(tex, 0, 0, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
+        GuiTexture.blit(gg, tex, 0, 0, 16, 16, ((float)(0) / (16)), ((float)(0) / (16)), ((float)((0) + (16)) / (16)), ((float)((0) + (16)) / (16)));
         gg.pose().popMatrix();
     }
 
@@ -468,7 +471,7 @@ public final class AbilityListWidget extends AbstractWidget {
         gg.pose().pushMatrix();
         gg.pose().translate(x, y);
         gg.pose().scale(scale, scale);
-        gg.text(mc.font, text, 0, 0, color, false);
+        GuiText.text(gg, mc.font, text, 0, 0, color, false);
         gg.pose().popMatrix();
     }
 

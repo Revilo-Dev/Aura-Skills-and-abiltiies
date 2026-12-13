@@ -1,5 +1,8 @@
 package net.revilodev.aura.client.abilities;
 
+import net.revilodev.aura.client.GuiTexture;
+import net.revilodev.aura.client.GuiText;
+import net.revilodev.aura.client.GuiMouse;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -142,7 +145,7 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         boolean specialization = ability.type() == net.revilodev.aura.abilities.AbilityNodeType.SPECIALIZATION;
         boolean finalForm = AbilityConfig.ultimateAbilitiesEnabled() && abilities.rank(ability.id().core()) >= ability.id().core().maxRank();
 
-        gg.blit(ability.id().iconTexture(finalForm), x + 3, y + 4, HEADER_ICON_SIZE, HEADER_ICON_SIZE, ((float)(0) / (HEADER_ICON_SIZE)), ((float)(0) / (HEADER_ICON_SIZE)), ((float)((0) + (HEADER_ICON_SIZE)) / (HEADER_ICON_SIZE)), ((float)((0) + (HEADER_ICON_SIZE)) / (HEADER_ICON_SIZE)));
+        GuiTexture.blit(gg, ability.id().iconTexture(finalForm), x + 3, y + 4, HEADER_ICON_SIZE, HEADER_ICON_SIZE, ((float)(0) / (HEADER_ICON_SIZE)), ((float)(0) / (HEADER_ICON_SIZE)), ((float)((0) + (HEADER_ICON_SIZE)) / (HEADER_ICON_SIZE)), ((float)((0) + (HEADER_ICON_SIZE)) / (HEADER_ICON_SIZE)));
         drawScaledText(gg, ability.id().title(finalForm), x + 17, y + 5, 0xFFFFFF, HEADER_TEXT_SCALE);
         drawScaledText(gg, "level: " + displayLevel + "/" + ability.id().core().maxRank(), x + 17, y + 11, 0xD0D0D0, HEADER_TEXT_SCALE);
 
@@ -199,7 +202,7 @@ public final class AbilityDetailsPanel extends AbstractWidget {
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!visible || !active || button != 0) return false;
+        if (!visible || !active || !GuiMouse.isLeft(button)) return false;
         if (upgrade.visible && upgrade.isMouseOver(mouseX, mouseY)) { upgrade.onPress(null); return true; }
         if (downgrade.visible && downgrade.isMouseOver(mouseX, mouseY)) { downgrade.onPress(null); return true; }
         if (select.visible && select.isMouseOver(mouseX, mouseY)) { select.onPress(null); return true; }
@@ -242,10 +245,10 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         int xx = 0;
         for (int i = 0; i < parts.size(); i++) {
             StatPart part = parts.get(i);
-            gg.text(mc.font, part.text(), xx, 0, part.color(), false);
+            GuiText.text(gg, mc.font, part.text(), xx, 0, part.color(), false);
             xx += mc.font.width(part.text());
             if (i < parts.size() - 1) {
-                gg.text(mc.font, " | ", xx, 0, 0xD0D0D0, false);
+                GuiText.text(gg, mc.font, " | ", xx, 0, 0xD0D0D0, false);
                 xx += mc.font.width(" | ");
             }
         }
@@ -366,7 +369,7 @@ public final class AbilityDetailsPanel extends AbstractWidget {
             gg.pose().pushMatrix();
             gg.pose().translate(x, yy);
             gg.pose().scale(SMALL_TEXT_SCALE, SMALL_TEXT_SCALE);
-            gg.text(mc.font, line, 0, 0, color, false);
+            GuiText.text(gg, mc.font, line, 0, 0, color, false);
             gg.pose().popMatrix();
             yy += SMALL_LINE_STEP;
         }
@@ -377,7 +380,7 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         gg.pose().pushMatrix();
         gg.pose().translate(x, y);
         gg.pose().scale(scale, scale);
-        gg.text(mc.font, text, 0, 0, color, false);
+        GuiText.text(gg, mc.font, text, 0, 0, color, false);
         gg.pose().popMatrix();
     }
 
@@ -440,7 +443,7 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         @Override
         protected void extractContents(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
             Identifier tex = !active ? TEX_UP_DISABLED : (isMouseOver(mouseX, mouseY) ? TEX_UP_HOVER : TEX_UP);
-            gg.blit(tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
+            GuiTexture.blit(gg, tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
             drawScaledText(gg, getMessage().getString(), getX() + 14, getY() + 6, active ? 0xFFFFFF : 0x808080, 0.62F);
         }
 
@@ -460,7 +463,7 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         @Override
         protected void extractContents(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
             Identifier tex = !active ? TEX_DOWN_DISABLED : (isMouseOver(mouseX, mouseY) ? TEX_DOWN_HOVER : TEX_DOWN);
-            gg.blit(tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
+            GuiTexture.blit(gg, tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
             drawScaledText(gg, getMessage().getString(), getX() + 13, getY() + 6, active ? 0xFFFFFF : 0x808080, 0.62F);
         }
 
@@ -483,7 +486,7 @@ public final class AbilityDetailsPanel extends AbstractWidget {
         @Override
         protected void extractContents(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
             Identifier tex = !active ? TEX_UP_DISABLED : (isMouseOver(mouseX, mouseY) ? TEX_UP_HOVER : TEX_UP);
-            gg.blit(tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
+            GuiTexture.blit(gg, tex, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
             drawScaledText(gg, getMessage().getString(), getX() + 17, getY() + 6, active ? 0xFFFFFF : 0x808080, 0.62F);
         }
 

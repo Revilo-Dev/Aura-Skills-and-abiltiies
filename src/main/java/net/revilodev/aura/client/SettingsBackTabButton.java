@@ -25,7 +25,7 @@ public final class SettingsBackTabButton extends AbstractButton {
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0 || !active || !visible || !isMouseOver(mouseX, mouseY)) return false;
+        if (!GuiMouse.isLeft(button) || !active || !visible || !isMouseOver(mouseX, mouseY)) return false;
         onPress(null);
         return true;
     }
@@ -33,7 +33,7 @@ public final class SettingsBackTabButton extends AbstractButton {
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         Identifier texture = isMouseOver(mouseX, mouseY) ? HOVERED : NORMAL;
-        graphics.blit(texture, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
+        GuiTexture.blit(graphics, texture, getX(), getY(), width, height, ((float)(0) / (width)), ((float)(0) / (height)), ((float)((0) + (width)) / (width)), ((float)((0) + (height)) / (height)));
     }
 
     @Override
