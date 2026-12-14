@@ -21,8 +21,8 @@ public final class LevelUpToast {
     private static final int BOX_WIDTH = 190;
     private static final int BOX_HEIGHT = 44;
     private static final int TOP_MARGIN = 12;
-    private static final int TITLE_COLOR = 0xFFFF55;
-    private static final int REWARD_COLOR = 0xFFFFFF;
+    private static final int TITLE_COLOR = 0xFFFFFF55;
+    private static final int REWARD_COLOR = 0xFFFFFFFF;
     private static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath("aura", "textures/gui/9-slice-bg.png");
     private static final int BACKGROUND_TEXTURE_WIDTH = 147;
     private static final int BACKGROUND_TEXTURE_HEIGHT = 166;

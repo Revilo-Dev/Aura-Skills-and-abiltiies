@@ -13,12 +13,13 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.revilodev.aura.soul.SoulOrb;
+import org.joml.Vector3f;
 
 public final class SoulOrbRenderer extends EntityRenderer<SoulOrb, SoulOrbRenderer.State> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("aura", "orb.png");
     private static final RenderType RENDER_TYPE = RenderType.create(
             "aura_soul_orb",
-            RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT).withTexture("Sampler0", TEXTURE).useLightmap().createRenderSetup());
+            RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT).withTexture("Sampler0", TEXTURE).useLightmap().useOverlay().createRenderSetup());
 
     public SoulOrbRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -53,12 +54,11 @@ public final class SoulOrbRenderer extends EntityRenderer<SoulOrb, SoulOrbRender
     }
 
     private static void addVertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float u, float v) {
-        consumer.addVertex(pose, x, y, 0.0F)
-                .setColor(255, 255, 255, 255)
-                .setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(0xF000F0)
-                .setNormal(pose, 0.0F, 0.0F, 1.0F);
+        Vector3f position = pose.pose().transformPosition(x, y, 0.0F, new Vector3f());
+        Vector3f normal = pose.transformNormal(0.0F, 0.0F, 1.0F, new Vector3f());
+        consumer.addVertex(position.x(), position.y(), position.z(),
+                0xFFFFFFFF, u, v, OverlayTexture.NO_OVERLAY, 0xF000F0,
+                normal.x(), normal.y(), normal.z());
     }
 
     public static final class State extends EntityRenderState {

@@ -70,6 +70,9 @@ public final class AbilityLogic {
         if (!AbilityConfig.enabled(id) || AbilityConfig.affinityLocked(abilities, id) || effectiveCoreRank <= 0) return false;
         if (id == AbilityId.FORCE_AEGIS && abilities.activeTicks(id) > 0) {
             abilities.setActiveTicks(id, 0);
+            if (!player.isCreative()) {
+                abilities.setCooldown(id, AbilityScaling.cooldownTicks(id, effectiveCoreRank, skills, player));
+            }
             player.removeEffect(MobEffects.SLOWNESS);
             return true;
         }
@@ -652,9 +655,15 @@ public final class AbilityLogic {
         if (AbilityConfig.soulbarEnabled() && player.level().getGameTime() % 20L == 0L && !player.isCreative()
                 && !abilities.consumeSouls(1)) {
             abilities.setActiveTicks(AbilityId.FORCE_AEGIS, 0);
+            int coreRank = effectiveCoreRank(player, abilities, AbilityId.FORCE_AEGIS);
+            PlayerSkills skills = player.getData(SkillsAttachments.PLAYER_SKILLS.get());
+            abilities.setCooldown(AbilityId.FORCE_AEGIS, AbilityScaling.cooldownTicks(AbilityId.FORCE_AEGIS, coreRank, skills, player));
             player.removeEffect(MobEffects.SLOWNESS);
             AbilitySyncEvents.markDirty(player);
             return;
+        }
+        if (AbilityConfig.soulbarEnabled() && player.level().getGameTime() % 20L == 0L && !player.isCreative()) {
+            AbilitySyncEvents.markDirty(player);
         }
         if (!(player.level() instanceof ServerLevel level)) return;
         ParticleOptions particle = isFinalForm(player.getData(AbilitiesAttachments.PLAYER_ABILITIES.get()), AbilityId.FORCE_AEGIS)

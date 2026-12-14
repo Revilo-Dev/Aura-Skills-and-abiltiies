@@ -16,6 +16,8 @@ public final class PlayerAbilities implements ValueIOSerializable {
     private int points;
     private int souls;
     private int maxSouls = MAX_SOULS;
+    private int soulsConsumed;
+    private int soulConsumptionCount;
     private final EnumMap<AbilityId, Integer> ranks = new EnumMap<>(AbilityId.class);
     private final EnumMap<AbilityId, Integer> cooldowns = new EnumMap<>(AbilityId.class);
     private final EnumMap<AbilityId, Integer> switchCooldowns = new EnumMap<>(AbilityId.class);
@@ -39,6 +41,10 @@ public final class PlayerAbilities implements ValueIOSerializable {
         return maxSouls;
     }
 
+    public double averageSoulConsumption() {
+        return soulConsumptionCount == 0 ? 0.0D : soulsConsumed / (double) soulConsumptionCount;
+    }
+
     public void addSouls(int amount) {
         if (amount > 0) souls = Math.min(maxSouls, souls + amount);
     }
@@ -47,6 +53,8 @@ public final class PlayerAbilities implements ValueIOSerializable {
         if (amount <= 0) return true;
         if (souls < amount) return false;
         souls -= amount;
+        soulsConsumed = Math.min(Integer.MAX_VALUE, soulsConsumed + amount);
+        soulConsumptionCount = Math.min(Integer.MAX_VALUE, soulConsumptionCount + 1);
         return true;
     }
 
@@ -277,6 +285,8 @@ public final class PlayerAbilities implements ValueIOSerializable {
         points = 0;
         souls = 0;
         maxSouls = MAX_SOULS;
+        soulsConsumed = 0;
+        soulConsumptionCount = 0;
         ranks.clear();
         cooldowns.clear();
         switchCooldowns.clear();
@@ -293,6 +303,8 @@ public final class PlayerAbilities implements ValueIOSerializable {
         output.putInt("points", points);
         output.putInt("souls", souls);
         output.putInt("maxSouls", maxSouls);
+        output.putInt("soulsConsumed", soulsConsumed);
+        output.putInt("soulConsumptionCount", soulConsumptionCount);
 
         // main state buckets
         ValueOutput ranksTag = output.child("ranks");
@@ -326,6 +338,8 @@ public final class PlayerAbilities implements ValueIOSerializable {
         points = Math.max(0, input.getIntOr("points", 0));
         maxSouls = Math.max(MAX_SOULS, input.getIntOr("maxSouls", MAX_SOULS));
         souls = Math.max(0, Math.min(maxSouls, input.getIntOr("souls", 0)));
+        soulsConsumed = Math.max(0, input.getIntOr("soulsConsumed", 0));
+        soulConsumptionCount = Math.max(0, input.getIntOr("soulConsumptionCount", 0));
 
         // restore saved maps
         ValueInput ranksTag = input.childOrEmpty("ranks");
@@ -367,6 +381,8 @@ public final class PlayerAbilities implements ValueIOSerializable {
         tag.putInt("points", points);
         tag.putInt("souls", souls);
         tag.putInt("maxSouls", maxSouls);
+        tag.putInt("soulsConsumed", soulsConsumed);
+        tag.putInt("soulConsumptionCount", soulConsumptionCount);
         CompoundTag ranksTag = new CompoundTag();
         CompoundTag cooldownTag = new CompoundTag();
         CompoundTag switchCooldownTag = new CompoundTag();
@@ -396,6 +412,8 @@ public final class PlayerAbilities implements ValueIOSerializable {
         points = Math.max(0, nbt.getIntOr("points", 0));
         maxSouls = Math.max(MAX_SOULS, nbt.getIntOr("maxSouls", MAX_SOULS));
         souls = Math.max(0, Math.min(maxSouls, nbt.getIntOr("souls", 0)));
+        soulsConsumed = Math.max(0, nbt.getIntOr("soulsConsumed", 0));
+        soulConsumptionCount = Math.max(0, nbt.getIntOr("soulConsumptionCount", 0));
         CompoundTag ranksTag = nbt.getCompoundOrEmpty("ranks");
         CompoundTag cooldownTag = nbt.getCompoundOrEmpty("cooldowns");
         CompoundTag switchCooldownTag = nbt.getCompoundOrEmpty("switchCooldowns");

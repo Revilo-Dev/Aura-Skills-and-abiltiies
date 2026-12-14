@@ -96,7 +96,7 @@ public final class AbilityHudOverlay {
 
         int columns = showGrid ? Math.min(GRID_COLUMNS, displayed.size()) : displayed.size();
         int rows = showGrid ? Math.min(GRID_ROWS, (int) Math.ceil(displayed.size() / (double) GRID_COLUMNS)) : 1;
-        int contentWidth = soulbar && !showGrid ? BAR_FULL_WIDTH : (showGrid ? (SLOT_SIZE + (Math.max(0, columns - 1) * SLOT_STEP)) : (2 + columns * SLOT_STEP));
+        int contentWidth = soulbar && !showGrid ? BAR_FULL_WIDTH : (showGrid ? (SLOT_SIZE + (Math.max(0, columns - 1) * SLOT_STEP)) : BAR_FULL_WIDTH);
         int contentHeight = soulbar && !showGrid ? 30 : (showGrid ? (SLOT_SIZE + (Math.max(0, rows - 1) * SLOT_STEP)) : BAR_HEIGHT);
         Origin origin = resolveOrigin(gg, contentWidth, contentHeight, AuraClientConfig.hudPosition());
 
@@ -108,7 +108,7 @@ public final class AbilityHudOverlay {
                 drawAbility(gg, mc.font, origin.x + col * SLOT_STEP, origin.y + row * SLOT_STEP, displayed.get(i), abilities, skills, displayed.get(i) == AbilityKeybinds.altSelection(), true);
             }
         } else {
-            int barWidth = soulbar ? BAR_FULL_WIDTH : Math.min(BAR_FULL_WIDTH, 2 + displayed.size() * SLOT_STEP);
+            int barWidth = BAR_FULL_WIDTH;
             if (soulbar) drawSoulbar(gg, origin.x, origin.y, abilities.souls(), abilities.maxSouls());
             else GuiTexture.blit(gg, ABILITY_BAR_TEX, origin.x, origin.y, barWidth, BAR_HEIGHT, ((float)(0) / (BAR_FULL_WIDTH)), ((float)(0) / (BAR_HEIGHT)), ((float)((0) + (barWidth)) / (BAR_FULL_WIDTH)), ((float)((0) + (BAR_HEIGHT)) / (BAR_HEIGHT)));
             for (int i = 0; i < displayed.size(); i++) {

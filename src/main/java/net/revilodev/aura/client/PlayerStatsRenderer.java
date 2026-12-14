@@ -190,6 +190,12 @@ public final class PlayerStatsRenderer {
         lines.add(Line.stat("protection", "Protection", Integer.toString(protectionEnchantmentLevel(player)), 0xFF8D8D8D, "Armor protection enchantments"));
         lines.add(Line.stat("health", "Max Health", fmt(player.getMaxHealth()), 0xFFFFB3B3, "Maximum health attribute"));
         lines.add(Line.stat("speed", "Movement Speed", fmt(player.getAttributeValue(Attributes.MOVEMENT_SPEED)), modified(skills, SkillId.AGILITY) ? 0xFF99FFB6 : 0xFF8D8D8D, "Movement speed attribute"));
+        if (AbilityConfig.soulbarEnabled()) {
+            lines.add(Line.category("Soul Mode"));
+            lines.add(Line.stat("soul_capacity", "Soul Capacity", Integer.toString(abilities.maxSouls()), 0xFFD48CFF, "Maximum souls that can be stored"));
+            lines.add(Line.stat("soul_collection", "Soul Collection", Integer.toString(abilities.souls()), 0xFFD48CFF, "Souls currently stored"));
+            lines.add(Line.stat("average_soul_consumption", "Average Soul Consumption", fmt(abilities.averageSoulConsumption()), 0xFFD48CFF, "Average souls spent per successful consumption"));
+        }
 
         lines.add(Line.category("Selected Abilities"));
         for (AbilityElement element : AbilityElement.values()) {

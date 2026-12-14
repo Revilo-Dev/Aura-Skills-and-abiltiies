@@ -20,7 +20,7 @@ public final class BurstCubeProjectileRenderer extends EntityRenderer<BurstCubeP
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(CodexMod.MOD_ID, "textures/gui/abilities/fire.png");
     private static final RenderType RENDER_TYPE = RenderType.create(
             "aura_burst_cube",
-            RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT).withTexture("Sampler0", TEXTURE).useLightmap().createRenderSetup());
+            RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT).withTexture("Sampler0", TEXTURE).useLightmap().useOverlay().createRenderSetup());
     private static final float HALF = 3.0F / 32.0F;
 
     public BurstCubeProjectileRenderer(EntityRendererProvider.Context context) {

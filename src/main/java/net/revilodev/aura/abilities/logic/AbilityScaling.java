@@ -12,6 +12,8 @@ import java.util.Locale;
 
 // ability scaling
 public final class AbilityScaling {
+    private static final int AEGIS_COOLDOWN_TICKS = 30 * 20;
+
     private AbilityScaling() {}
 
     public static int cooldownTicks(AbilityId id, int rank, PlayerSkills skills) {
@@ -81,7 +83,7 @@ public final class AbilityScaling {
     }
 
     public static int aegisCooldownTicks(int coreRank) {
-        return (40 + aegisCharges(coreRank) * 10) * 20;
+        return AEGIS_COOLDOWN_TICKS;
     }
 
     public static int leapCooldownTicks(int coreRank) {
